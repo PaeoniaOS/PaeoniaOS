@@ -72,7 +72,7 @@ repo sync -j$(nproc)
   </picture>
 </p>
 
-## 硬件适配进展（9 芯片平台 / 13 机型）
+## 硬件适配进展（10 芯片平台 / 14 机型）
 
 机器可读清单维护在 [`manifests/devices.toml`](manifests/devices.toml)，全员矩阵见 [`PaeoniaOS/devices/PORTING-MATRIX.zh-CN.md`](https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.zh-CN.md)。`PaeoniaOS-Devices` 下的私有孵化仓向 `team-all-porters` 开放只读互看，经零二进制干净历史导出后再公开；`*-firmware` 仓库永久私有。
 
@@ -85,7 +85,7 @@ repo sync -j$(nproc)
 | OPPO R11s（`oppo/r11s`） | `SDM660` | 私有孵化 | 主线 Linux 与 `edk2-msm` UEFI 已就绪，正推进 Mesa Freedreno `FD5xx` 适配。 | `@NanoTurtle1145` |
 
 <details>
-<summary>查看其余 8 款私有孵化中的 2+2 机型</summary>
+<summary>查看其余 9 款私有孵化中的 2+2 机型</summary>
 
 | 机型 | 芯片平台 | 共享芯片仓 / 复用池 | 维护者 |
 | :--- | :--- | :--- | :--- |
@@ -97,6 +97,7 @@ repo sync -j$(nproc)
 | 华为 MatePad 11（`huawei/dby-w09`） | `SM8250` | 私有 `qualcomm-common` | `@UBC2008` |
 | 小米平板 5 Pro（`xiaomi/elish`） | `SM8250-AC` | 私有 `qualcomm-common` | `@Lw5959` |
 | 摩托罗拉 Moto G54 5G（`motorola/cancunf`） | `MT6855` | 私有 `mediatek-mt6855-{bsp,kernel}` | `@Cookie222333` |
+| 小米电视大师 77 英寸 OLED（`xiaomi/tschick` / `L77M7-Z1`） | `MT5895` | 私有 `mediatek-mt5895-{bsp,kernel}`（TV / Stage 0 / Linux 6.18 LTS / PanVK） | `@Hi-Jiajun` |
 
 </details>
 

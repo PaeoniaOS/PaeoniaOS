@@ -98,7 +98,7 @@
   <rect x="148" y="382" width="864" height="28" rx="14" fill="#181E29" stroke="#475569" stroke-width="1.2"/>
   <text x="580.0" y="400.0" fill="#E2E8F0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" text-anchor="middle" style="font-variant-ligatures:none">License &amp; UAPI Firewall: device.yaml pins | Linux-syscall-note (ioctl / DRM-KMS / DMA-BUF) | Apache-2.0 / MIT  vs  GPL-2.0-only</text>
   <rect x="24" y="422" width="1112" height="196" rx="14" fill="#0F1B17" stroke="#256E53" stroke-width="1.5"/>
-  <text x="42.0" y="448.0" fill="#52D1A0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700">Layer 2: PaeoniaOS-Devices (5 Public Repos + 47 Private 2+2 Repos | 8 Silicon Teams / 9 SoCs / 13 Devices)</text>
+  <text x="42.0" y="448.0" fill="#52D1A0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700">Layer 2: PaeoniaOS-Devices (5 Public Repos + 51 Private 2+2 Repos | 9 Silicon Teams / 10 SoCs / 14 Devices)</text>
   <text x="1118.0" y="448.0" fill="#94A3B8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="end" style="font-variant-ligatures:none">2+2 split + CI visibility fuse</text>
   <rect x="42.0" y="462.0" width="205.6" height="104" rx="9" fill="#161B24" stroke="#23644C" stroke-width="1.2"/>
   <text x="53.0" y="484.0" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" style="font-variant-ligatures:none">.github</text>
