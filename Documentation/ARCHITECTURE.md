@@ -8,7 +8,7 @@ PaeoniaOS provides open-source hardware adaptation and kernel/recovery tooling f
 
 One shared southbound layer (`southbound-oss`) supports two build routes while keeping proprietary blobs at 0 bytes across every public repository:
 
-| Area | Route A (`ohos-oss`) | Route B (`hmos-donor` / BYOF) |
+| Area | Route A (Pure OSS, `ohos-oss`) | Route B (Local BYOF, `hmos-donor`) |
 | :--- | :--- | :--- |
 | System source | Upstream `OpenHarmony` (`Apache-2.0`) | Read-only partitions pulled locally from the owner's unlocked device, assembled via `PaeoniaOS/builder` |
 | Graphics | `Mesa 3D` (`Turnip`, `Freedreno`, `PowerVR`, `PanVK`, `Venus`) or DRM/KMS software path | Open GPU driver or in-process `hybris-bridge` against local vendor userland |
@@ -24,11 +24,11 @@ Primary effort shifts to Route A (`ohos-oss`) once at least 2 of 3 conditions ho
 
 Shared runtime code lives in [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) (`Apache-2.0`) so SoC repos do not duplicate it:
 
-- `early-bringup`: pre-init `stage1-init`, persistent `misc` ring-buffer / UART / ConfigFS `USB ACM` first-second logging, `usb-udc-guard`, and rollback hooks.
-- `sidecar-runtime`: standalone C11 daemon for property shims, mount orchestration, and audio/sensor/Bluetooth helpers under seccomp and cgroup isolation.
-- `hybris-bridge`: in-process Bionic loader and GPU router (`TPIDR_EL0` TLS switch, WSI bridge, lazy symbol binding), kept separate from southbound interfaces.
-- `device-parts`: hardware-agnostic components, including the native bootanimation player and capability-driven `control-center` reading `capabilities.json`.
-- `android-container`: container viewport boundary (`XComponent` or DRM/Wayland handoff, `FUSE_PASSTHROUGH`, `cgroup.freeze`) allowing future pure-OSS container backends without changing `southbound-oss`.
+- `early-bringup`: pre-init `stage1-init`, persistent `misc` ring-buffer / UART / ConfigFS `USB ACM` first-second logging, USB composite channel monitor (`usb-udc-guard`), and rollback hooks.
+- `sidecar-runtime`: standalone C11 daemon for property shims, mount orchestration (`ro,norecovery` read-only mount protection), and audio/sensor/Bluetooth helpers under seccomp and cgroup isolation.
+- `hybris-bridge`: in-process Bionic loader and GPU cross-ABI bridge (`TPIDR_EL0` dual-TLS switch, WSI bridge, lazy symbol binding), kept separate from southbound interfaces.
+- `device-parts`: hardware-agnostic components, including the 120 Hz native bootanimation player and capability-driven `control-center` reading `capabilities.json`.
+- `android-container`: Android container runtime viewport boundary (`XComponent` or DRM/Wayland handoff, `FUSE_PASSTHROUGH`, `cgroup.freeze`) allowing future pure-OSS container backends without changing `southbound-oss`.
 
 ## Shared Driver Pools
 

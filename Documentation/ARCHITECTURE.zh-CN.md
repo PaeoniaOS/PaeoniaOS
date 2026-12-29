@@ -6,9 +6,9 @@ PaeoniaOS 为非原生 ARM64 与 x86_64 设备提供运行 **HarmonyOS 与 OpenH
 
 ## 双路线模型（「一底两顶」）
 
-同一套开源南向底座（`southbound-oss`）支撑两条构建路线，所有公开仓库的闭源二进制托管量恒为 0 字节：
+同一套开源南向适配层（`southbound-oss`）支撑两条构建路线，所有公开仓库的闭源二进制托管量恒为 0 字节：
 
-| 对比项 | 路线 A（`ohos-oss`） | 路线 B（`hmos-donor` / BYOF） |
+| 对比项 | 路线 A（纯开源 `ohos-oss`） | 路线 B（本地 BYOF `hmos-donor`） |
 | :--- | :--- | :--- |
 | 系统来源 | 上游 `OpenHarmony`（`Apache-2.0`） | 机主在本地从本人已解锁设备提取只读分区，经 `PaeoniaOS/builder` 合成 |
 | 图形栈 | `Mesa 3D`（`Turnip`、`Freedreno`、`PowerVR`、`PanVK`、`Venus`）或 DRM/KMS 软件路径 | 开源 GPU 驱动，或通过进程内 `hybris-bridge` 对接本地原厂用户态驱动 |
@@ -20,22 +20,22 @@ PaeoniaOS 为非原生 ARM64 与 x86_64 设备提供运行 **HarmonyOS 与 OpenH
 2. 开源 `window_scene_board` 与系统基础应用达到社区可持续维护水平。
 3. 本地 BYOF 受上游变化不再可行，或纯开源方案的日用体验追平当前路线。
 
-## 核心运行态（`PaeoniaOS/core`）
+## 核心运行时（`PaeoniaOS/core`）
 
-跨芯片通用运行态代码集中放在 [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core)（`Apache-2.0`），各芯片仓不重复拷贝：
+跨芯片通用运行时代码集中放在 [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core)（`Apache-2.0`），各芯片仓不重复拷贝：
 
-- `early-bringup`：早期 `stage1-init`、`misc` 环形首秒日志、串口与 ConfigFS `USB ACM` 调试通道、`usb-udc-guard` 及回滚钩子。
-- `sidecar-runtime`：独立 C11 守护进程，负责属性区代理、挂载编排以及音频/传感器/蓝牙辅助逻辑，运行在 seccomp 与 cgroup 隔离下。
-- `hybris-bridge`：进程内 Bionic 加载器与 GPU 路由桥（`TPIDR_EL0` 安全 TLS 切换、WSI 桥接、延迟符号解析），与南向接口分层隔离。
-- `device-parts`：与芯片无关的用户态组件，包含原生开机动画播放器以及读取 `capabilities.json` 的 `control-center`。
-- `android-container`：容器视口边界（`XComponent` 或 DRM/Wayland 移交、`FUSE_PASSTHROUGH`、`cgroup.freeze`），后续替换纯开源容器后端时无需改 `southbound-oss`。
+- `early-bringup`：早期 `stage1-init`、`misc` 环形首秒日志、串口与 ConfigFS `USB ACM` 调试通道、USB 复合通道监控（`usb-udc-guard`）及回滚钩子。
+- `sidecar-runtime`：独立 C11 守护进程，负责属性区代理、挂载编排（含关键分区 `ro,norecovery` 只读挂载保护）以及音频/传感器/蓝牙辅助逻辑，运行在 seccomp 与 cgroup 隔离下。
+- `hybris-bridge`：进程内 Bionic 加载器与 GPU 跨 ABI 桥接层（`TPIDR_EL0` 双 TLS 切换、WSI 桥接、延迟符号解析），与南向接口分层隔离。
+- `device-parts`：与芯片无关的用户态组件，包含 120 Hz 原生开机动画播放器以及读取 `capabilities.json` 的 `control-center`。
+- `android-container`：Android 容器运行时视口边界（`XComponent` 或 DRM/Wayland 移交、`FUSE_PASSTHROUGH`、`cgroup.freeze`），后续替换纯开源容器后端时无需改动 `southbound-oss`。
 
 ## 跨芯片公共复用池
 
 ```mermaid
 flowchart TD
     Hub["PaeoniaOS/PaeoniaOS (清单与 ./paeonia CLI)"]
-    Core["PaeoniaOS/core (5 个运行态模块)"]
+    Core["PaeoniaOS/core (5 个运行时模块)"]
     Tools["PaeoniaOS/builder + gki-sdk + recovery"]
     KPool["PaeoniaOS/ohos-kernel-drivers (GPL-2.0-only)"]
     GPool["PaeoniaOS/mesa-ohos (MIT)"]

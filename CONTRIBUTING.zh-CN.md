@@ -37,10 +37,10 @@ python3 -B -m unittest discover -s tests -v
 - 不提交 `.so`、`.ko`、`.img`、`.erofs`、`.hap`、`.apk`、`.ta`、`.bin`、`.fw`、`.dtb`、`.dtbo`、`.aml`、`.o`、`.a`、`.pyc`、`.ttf`、`.otf`、`.sdf` 或位图文件（`assets/` 仅放矢量 SVG）。
 - 清理序列号、IMEI、真实 MAC、私钥、个人 `/home/<username>/` 路径与闭源内部小版本号。
 - 按所属仓库提交：
-  - 跨芯片运行态 -> [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core)（`Apache-2.0`）
+  - 跨芯片运行时 -> [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core)（`Apache-2.0`）
   - 构建 CLI、Schema、BYOF 规划器与 `fs-tools` -> [`PaeoniaOS/builder`](https://github.com/PaeoniaOS/builder)（`Apache-2.0`）
   - GKI 6.x ABI/KMI/KCFI/BTF/DTBO 工具 -> [`PaeoniaOS/gki-sdk`](https://github.com/PaeoniaOS/gki-sdk)（`MIT`）
-  - 图形恢复引擎 -> [`PaeoniaOS/recovery`](https://github.com/PaeoniaOS/recovery)（`Apache-2.0`）
+  - 图形恢复环境（PaeoniaOS Recovery） -> [`PaeoniaOS/recovery`](https://github.com/PaeoniaOS/recovery)（`Apache-2.0`）
   - 跨芯片 OHOS 内核驱动与 Kconfig -> [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers)（`GPL-2.0-only`）
   - Mesa 3D OpenHarmony WSI 与 GPU 配方 -> [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos)（`MIT`）
   - 机型登记与矩阵 -> [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices)（`Apache-2.0`）

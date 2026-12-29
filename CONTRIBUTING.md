@@ -40,7 +40,7 @@ python3 -B -m unittest discover -s tests -v
   - Cross-silicon runtime -> [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) (`Apache-2.0`)
   - Build CLI, schema, BYOF planner, `fs-tools` -> [`PaeoniaOS/builder`](https://github.com/PaeoniaOS/builder) (`Apache-2.0`)
   - GKI 6.x ABI/KMI/KCFI/BTF/DTBO tools -> [`PaeoniaOS/gki-sdk`](https://github.com/PaeoniaOS/gki-sdk) (`MIT`)
-  - Graphical recovery engine -> [`PaeoniaOS/recovery`](https://github.com/PaeoniaOS/recovery) (`Apache-2.0`)
+  - Graphical recovery (`PaeoniaOS Recovery`) -> [`PaeoniaOS/recovery`](https://github.com/PaeoniaOS/recovery) (`Apache-2.0`)
   - Shared OHOS kernel drivers & configs -> [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) (`GPL-2.0-only`)
   - Mesa 3D OpenHarmony WSI & GPU recipes -> [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) (`MIT`)
   - Device registry & porting matrix -> [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices) (`Apache-2.0`)

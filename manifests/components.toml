@@ -13,8 +13,8 @@ layer = "runtime"
 license = "Apache-2.0"
 visibility = "public"
 default_sync = true
-role = "Cross-silicon PID1 early-bringup, Sidecar runtime, in-process GPU bridge, device-parts, and container runtime"
-role_zh = "跨芯片 PID1 早期引导、Sidecar 运行态、进程内 GPU 桥接、device-parts 与容器运行态"
+role = "Cross-silicon PID1 early-bringup, Sidecar runtime, in-process GPU cross-ABI bridge, device-parts, and Android container runtime"
+role_zh = "跨芯片 PID1 早期引导、Sidecar 运行时、GPU 跨 ABI 桥接层、device-parts 与 Android 容器运行时"
 
 [[component]]
 id = "builder"
@@ -26,8 +26,8 @@ layer = "tooling"
 license = "Apache-2.0"
 visibility = "public"
 default_sync = true
-role = "Declarative device manifest schema, Route A/B BYOF planner, 16-worker EROFS tooling, and hotbind harness"
-role_zh = "声明式机型 Schema、路线 A/B 本地合成规划器、统一 EROFS 工具链与热调夹具"
+role = "Declarative device manifest schema, Route A/B BYOF planner, 16-worker EROFS tooling, and MS_BIND hot-mount debug tool"
+role_zh = "声明式机型 Schema、路线 A/B 本地合成规划器、统一 EROFS 工具链与 MS_BIND 热挂载调试工具"
 
 [[component]]
 id = "gki-sdk"
@@ -52,8 +52,8 @@ layer = "recovery"
 license = "Apache-2.0"
 visibility = "public"
 default_sync = true
-role = "Cross-silicon graphical recovery engine with LVGL UI, Fastbootd, HDC sideload, and boot control core"
-role_zh = "跨芯片图形恢复核心引擎，内置 LVGL 界面、Fastbootd、HDC 线刷与启动控制核心"
+role = "Cross-silicon graphical recovery (PaeoniaOS Recovery) with LVGL UI, Fastbootd, HDC sideload, and boot control"
+role_zh = "跨芯片图形恢复环境（PaeoniaOS Recovery），内置 LVGL 界面、Fastbootd、HDC 线刷与启动控制"
 
 [[component]]
 id = "ohos-kernel-drivers"
@@ -104,8 +104,8 @@ layer = "plugins"
 license = "Multi-license"
 visibility = "public"
 default_sync = false
-role = "Optional standalone multi-license feature plugins with strict mere-aggregation license isolation"
-role_zh = "按子目录独立授权的可选功能扩展插件集合，与核心代码保持严格许可隔离"
+role = "Optional standalone multi-license plugins isolated per directory without static linking into core"
+role_zh = "按插件目录独立隔离（不与核心层静态链接）的可选多协议扩展插件集合"
 
 [[component]]
 id = "docs"
