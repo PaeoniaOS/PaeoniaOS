@@ -57,9 +57,9 @@ flowchart TD
 
 | 复用池 | 协议与状态 | 规划内容 |
 | :--- | :--- | :--- |
-| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only`（公开，RFC 骨架） | 规划 `accesstokenid/`、`ashmem/`、`ion-compat/` 与 LTS Kconfig（源码待合入） |
-| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT`（公开，RFC 骨架） | 规划 `wsi-ohos/`、`icd/` 与开源 GPU 驱动配方（源码待合入） |
-| `PaeoniaOS-Devices/qualcomm-common` | `Apache-2.0`（私有孵化） | 跨代高通用户态共用层（`qrtr-glink`、`audio-spf`、`fastrpc`、`wcn-connectivity`） |
+| [`ohos-kernel-drivers`][kdrv] | `GPL-2.0`（`RFC 骨架`） | 规划 OHOS 通用内核驱动与 Kconfig |
+| [`mesa-ohos`][mesa] | `MIT`（`RFC 骨架`） | 规划 Mesa WSI 与开源 GPU 配方 |
+| `qualcomm-common` | `Apache-2.0`（私有） | 跨代高通共享用户态（`qrtr`/`spf`） |
 
 ## `2+2` 仓库分层与可见性保险丝
 
@@ -67,12 +67,15 @@ flowchart TD
 
 | 仓库模式 | 协议 | 可见性 | 职责范围 |
 | :--- | :--- | :--- | :--- |
-| `vendor-soc-bsp` | `Apache-2.0` | 私有孵化 -> Stage 3+ 公开 | 芯片级 HAL、VDI/HDI 桥接与 `profiles/` |
-| `vendor-soc-kernel` | `GPL-2.0-only` | 私有孵化 -> Stage 3+ 公开 | 纯文本内核补丁、设备树、defconfig 与树外 `.c` 模块 |
-| `brand-codename-overlay` | `Apache-2.0` | 私有孵化 -> Stage 3+ 公开 | 单机板级覆盖配置与 `BUILD.gn` / `common/` 挂接 |
-| `brand-codename-firmware` | 无再分发许可 | 永久私有 | 本地 BYOF 校验清单（`SHA256SUMS.example`）与私有暂存 |
+| `vendor-soc-bsp` | `Apache-2.0` | 私有 -> Stage 3+ | 芯片级 HAL、VDI/HDI 与 `profiles/` |
+| `vendor-soc-kernel` | `GPL-2.0` | 私有 -> Stage 3+ | 内核补丁、设备树与树外 `.c` 模块 |
+| `brand-codename-overlay` | `Apache-2.0` | 私有 -> Stage 3+ | 单机板级覆盖配置与构建挂接 |
+| `brand-codename-firmware` | 无再分发 | 永久私有 | 本地 BYOF 校验清单与私有暂存 |
 
 CI 强制执行的可见性与历史约束：
-- `PaeoniaOS/.github/.github/workflows/reusable-hygiene-gate.yml@main` 在第一步校验：任何公开仓库只要以 `-firmware`、`-dev`、`-private` 结尾或带有 `incubation_mode: true`，直接以 `exit 1` 阻断。
-- `PaeoniaOS-Devices` 内全部活跃私仓统一向 `@PaeoniaOS-Devices/team-all-porters` 开放只读 `triage`，写权（`maintain`）按芯片组隔离。
+- `reusable-hygiene-gate.yml@main` 在第一步校验：任何公开仓库只要以 `-firmware`、`-dev`、`-private` 结尾或带有 `incubation_mode: true`，直接以 `exit 1` 阻断。
+- `PaeoniaOS-Devices` 内全部活跃私仓统一向组织移植成员开放只读 `triage`，写权（`maintain`）按芯片组隔离。
 - 私有孵化期存过草稿二进制的仓库不会直接切换公开，毕业时单独导出零二进制干净历史并通过公开 CI 后再上线。
+
+[kdrv]: https://github.com/PaeoniaOS/ohos-kernel-drivers
+[mesa]: https://github.com/PaeoniaOS/mesa-ohos

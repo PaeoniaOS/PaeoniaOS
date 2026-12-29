@@ -8,12 +8,12 @@ PaeoniaOS provides open-source hardware adaptation and kernel/recovery tooling f
 
 One shared southbound layer (`southbound-oss`) supports two build routes while keeping proprietary blobs at 0 bytes across every public repository:
 
-| Area | Route A (Pure OSS, `ohos-oss`) | Route B (Local BYOF, `hmos-donor`) |
+| Area | Route A (`ohos-oss`) | Route B (`hmos-donor`) |
 | :--- | :--- | :--- |
-| System source | Upstream `OpenHarmony` (`Apache-2.0`) | Read-only partitions pulled locally from the owner's unlocked device, assembled via `PaeoniaOS/builder` |
-| Graphics | `Mesa 3D` (`Turnip`, `Freedreno`, `PowerVR`, `PanVK`, `Venus`) or DRM/KMS software path | Open GPU driver or in-process `hybris-bridge` against local vendor userland |
-| Distribution | Built directly from public open-source trees | Zero vendor firmware hosted; only open tooling and `device.yaml` specs are published |
-| Primary use | Day-1 bring-up, mainline/GKI kernel work, open Mesa graphics | Hardware enablement with minimal invasiveness (`bind-mount` over repacking `system.img`) |
+| System | Upstream `OpenHarmony` (`Apache-2.0`) | Local read-only partitions + `builder` |
+| Graphics | `Mesa 3D` or DRM/KMS software path | Open Mesa or `hybris-bridge` |
+| Hosting | Built directly from public trees | Zero vendor blobs hosted remotely |
+| Primary use | Bring-up, kernel, open Mesa work | Hardware enablement (`bind-mount`) |
 
 Primary effort shifts to Route A (`ohos-oss`) once at least 2 of 3 conditions hold:
 1. Open compatibility layers cover mainstream daily apps reliably.
@@ -57,9 +57,9 @@ flowchart TD
 
 | Pool | License & Status | Scope |
 | :--- | :--- | :--- |
-| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only` (Public, RFC Scaffold) | Planned layout for `accesstokenid/`, `ashmem/`, `ion-compat/`, and LTS Kconfig fragments (no source code yet) |
-| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT` (Public, RFC Scaffold) | Planned layout for `wsi-ohos/`, `icd/`, and `Turnip`/`Freedreno`/`PowerVR`/`PanVK`/`Venus` recipes (no source code yet) |
-| `PaeoniaOS-Devices/qualcomm-common` | `Apache-2.0` (Private Incubation) | Shared Qualcomm userland (`qrtr-glink/`, `audio-spf/`, `fastrpc/`, `wcn-connectivity/`) for `SM8850`/`SM8550`/`SM8250`/`SDM660` |
+| [`ohos-kernel-drivers`][kdrv] | `GPL-2.0` (`RFC scaffold`) | Planned OHOS kernel drivers & Kconfigs |
+| [`mesa-ohos`][mesa] | `MIT` (`RFC scaffold`) | Planned Mesa WSI & GPU recipes |
+| `qualcomm-common` | `Apache-2.0` (Private) | Shared Qualcomm userland (`qrtr`/`spf`) |
 
 ## `2+2` Device Split & Visibility Fuse
 
@@ -67,12 +67,15 @@ Each device under [`PaeoniaOS-Devices`](https://github.com/PaeoniaOS-Devices) ma
 
 | Repo Pattern | License | Visibility | Contents |
 | :--- | :--- | :--- | :--- |
-| `<vendor>-<soc>-bsp` | `Apache-2.0` | Private incubation -> Public at Stage 3+ | Shared SoC HALs, VDI/HDI bridges, recovery glue, `profiles/<vendor>/<codename>/` |
-| `<vendor>-<soc>-kernel` | `GPL-2.0-only` | Private incubation -> Public at Stage 3+ | Text kernel patches, `.dts`/`.dtsi`, defconfigs, out-of-tree `.c` modules |
-| `<brand>-<codename>-overlay` | `Apache-2.0` | Private incubation -> Public at Stage 3+ | Board overrides, display/touch/audio tuning, `BUILD.gn` / `common/` hooks |
-| `<brand>-<codename>-firmware` | None (no redistribution) | Permanent Private | Local BYOF checklists (`SHA256SUMS.example`), calibration maps, private staging |
+| `<vendor>-<soc>-bsp` | `Apache-2.0` | Private -> Stage 3+ | Shared SoC HALs, VDI/HDI, `profiles/` |
+| `<vendor>-<soc>-kernel` | `GPL-2.0` | Private -> Stage 3+ | Kernel patches, `.dts`, out-of-tree `.c` |
+| `<brand>-<codename>-overlay` | `Apache-2.0` | Private -> Stage 3+ | Board overrides & tuning hooks |
+| `<brand>-<codename>-firmware` | None | Permanent private | Text BYOF checklists & calibration maps |
 
 Visibility and history rules enforced by CI:
-- `PaeoniaOS/.github/.github/workflows/reusable-hygiene-gate.yml@main` fails (`exit 1`) if a public repo ends in `-firmware`, `-dev`, or `-private`, or sets `incubation_mode: true`.
-- Private repos in `PaeoniaOS-Devices` grant read-only `triage` to `@PaeoniaOS-Devices/team-all-porters`; `maintain` write access stays scoped to each silicon team.
+- `reusable-hygiene-gate.yml@main` fails (`exit 1`) if a public repo ends in `-firmware`, `-dev`, or `-private`, or sets `incubation_mode: true`.
+- Private repos in `PaeoniaOS-Devices` grant read-only `triage` to all porting members; `maintain` write access stays scoped to each silicon team.
 - Any private repo that held draft binaries during bring-up is never flipped public in place; graduation exports a clean zero-binary Git history that passes public CI.
+
+[kdrv]: https://github.com/PaeoniaOS/ohos-kernel-drivers
+[mesa]: https://github.com/PaeoniaOS/mesa-ohos

@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg" />
-    <img src="assets/logo-light.svg" width="280" alt="PaeoniaOS" />
+    <img src="assets/logo-light.svg" width="260" alt="PaeoniaOS" />
   </picture>
 </p>
 
@@ -19,38 +19,31 @@
 </p>
 
 <p align="center">
-  <a href="https://paeoniaos.com/">Documentation</a> |
-  <a href="Documentation/ARCHITECTURE.md">Architecture</a> |
-  <a href="Documentation/PORTING-CHECKLIST.md">Porting Checklist</a> |
-  <a href="https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.md">Porting Matrix</a> |
+  <a href="https://paeoniaos.com/guide/">Build &amp; Guide</a> |
+  <a href="https://paeoniaos.com/porting/">Port a Device</a> |
+  <a href="https://paeoniaos.com/devices/">Devices</a> |
+  <a href="https://paeoniaos.com/reference/">Reference</a> |
   <a href="https://github.com/PaeoniaOS-Devices">PaeoniaOS-Devices</a>
 </p>
 
-> [!NOTE]
-> PaeoniaOS is **not a standalone operating system** or distribution. It provides open-source hardware adaptation (BSP), mainline/GKI kernel tooling, graphical recovery (`PaeoniaOS Recovery`), and multi-SoC workspace manifests with zero proprietary firmware or commercial images hosted. Builds follow **Route A (Pure OSS)** (`OpenHarmony` + `Mesa 3D`) or **Route B (Local BYOF)** from read-only partitions pulled locally off your own unlocked device. See [`PaeoniaOS/.github/LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md).
-
-## Dual-Organization Ecosystem (16 Dual-Org Public + 6 Personal Companion Repos)
-
-The public footprint separates **16 dual-organization public repositories** (`11` under [`PaeoniaOS`](https://github.com/PaeoniaOS) and `5` under [`PaeoniaOS-Devices`](https://github.com/PaeoniaOS-Devices)) from **6 personal companion repositories** maintained under `Hi-Jiajun` (`xiaomi-xring-o1-{kernel-modules,user-drivers,firmware}`, `xiaomi-dijun-devicetree`, `OmniSU`, `mt6639-wifi7-dijun`). Note that `PaeoniaOS/ohos-kernel-drivers` and `PaeoniaOS/mesa-ohos` are currently **Status: RFC / Directory Scaffold (No Source Code Yet)**.
+PaeoniaOS is **not a standalone OS**; it provides open-source BSP adaptation, GKI 6.x verification, graphical recovery, and multi-SoC manifests with zero vendor firmware hosted (Route A: pure OSS `OpenHarmony` + `Mesa 3D`; Route B: local BYOF). Scope and compliance rules live in [`PaeoniaOS/.github/LEGAL.md`][legal].
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" />
-    <img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" alt="PaeoniaOS 22-Repository Dual-Organization Ecosystem" width="100%" />
+    <img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" alt="PaeoniaOS Dual-Organization Ecosystem" width="100%" />
   </picture>
 </p>
 
-## Quickstart
+## Quickstart (`./paeonia`)
 
-`./paeonia` is the single multi-repository bootstrap CLI for PaeoniaOS. It uses Python 3.11+ stdlib only, defaults to `--dry-run`, and **only includes public repositories by default** (pass `--include-private` only if you have org member access to private incubation repos):
+Python 3.11+ stdlib only; defaults to `--dry-run` and **public repositories only** (pass `--include-private` only with org member access):
 
 ```bash
 git clone https://github.com/PaeoniaOS/PaeoniaOS.git && cd PaeoniaOS
 ./paeonia check-deps
-./paeonia list-components
 ./paeonia list-devices
-./paeonia show xiaomi/dijun
 ./paeonia init --device xiaomi/dijun --dry-run
 ./paeonia init --device xiaomi/dijun --workspace ./workspace --execute
 ```
@@ -65,68 +58,85 @@ repo sync -j$(nproc)
 
 </details>
 
-## `2+2` Device Split & Workspace Sync
+## Hardware Status (9 SoCs / 13 Devices)
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/porting-2plus2-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/porting-2plus2-light.svg" />
-    <img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/porting-2plus2-light.svg" alt="PaeoniaOS 2+2 Porting Architecture and Workspace Workflow" width="100%" />
-  </picture>
-</p>
+Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`PORTING-MATRIX.md`][matrix].
 
-## Hardware Bring-Up Status (9 SoCs / 13 Devices)
-
-Tracked in [`manifests/devices.toml`](manifests/devices.toml) and [`PaeoniaOS/devices/PORTING-MATRIX.md`](https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.md). Private incubation repos grant read-only `triage` to `team-all-porters` and move public only after a zero-binary clean-history export; `*-firmware` repos stay permanently private.
-
-| Device | SoC | Stage | Hardware Summary | Maintainers |
-| :--- | :--- | :--- | :--- | :--- |
-| Xiaomi 15S Pro (`xiaomi/dijun`) | `XRING O1` | Stage 3 | Linux 6.18 patch stack, 12 public HALs, and Day-0 `SELinux Enforcing=1` verified. | `@Hi-Jiajun` |
-| Xiaomi Pad 7 Ultra (`xiaomi/jinghu`) | `XRING O1` | Incubating | Slot-A standalone boot, `3200x2136@120Hz` desktop, 120Hz touch, and `hdcd` verified. | `@wfqefwqf`, `@ayyy7128`, `@Lw5959` |
-| Huawei Qingyun L420x (`huawei/qingyun-l420x`) | `Kirin 9000C` | Stage 1 | Stock kernel boots with CPU/DRM live frames and Ethernet SSH; desktop blocked at `SA10`. | `@echx9` |
-| Apple iPhone 6s / 6s Plus (`apple/snowcastle`) | `Apple A9` | Stage 1-2 | 16 KiB-page mainline Linux boots OHOS desktop with experimental Mesa PowerVR Vulkan. | `@NanoTurtle1145` |
-| OPPO R11s (`oppo/r11s`) | `SDM660` | Incubating | Mainline Linux and `edk2-msm` UEFI ready; Mesa Freedreno `FD5xx` bring-up in progress. | `@NanoTurtle1145` |
+| Device (`Codename`) | SoC | Stage | Highlight |
+| :--- | :--- | :--- | :--- |
+| Xiaomi 15S Pro (`dijun`) | `XRING O1` | `Stage 3` | Linux 6.18 LTS, 12 HALs, Day-0 `Enforcing=1` |
+| Qingyun L420x (`qingyun-l420x`) | `Kirin 9000C` | `Stage 1` | Stock `5.10.97`, CPU/DRM live frames, SSH |
 
 <details>
-<summary>View all 8 additional incubating 2+2 devices</summary>
+<summary>View all 11 community &amp; incubating 2+2 devices</summary>
 
-| Device | SoC | Shared Pool / Public Base | Maintainers |
+| Device (`Codename`) | SoC | Stage | Maintainer |
 | :--- | :--- | :--- | :--- |
-| Xiaomi Pad 7S Pro 12.5 (`xiaomi/violin`) | `XRING O1` | Public `xiaomi-xring-o1-{bsp,kernel}` | `@ChaYeWuu` |
-| OnePlus Pad 3 Pro (`oneplus/opd2513`) | `SM8850` | Private `qualcomm-common` | `@ljlVink` |
-| Honor WIN (`honor/aap-an00`) | `SM8850` | Private `qualcomm-common` | `@Moss37` |
-| Xiaomi Pad 6S Pro 12.4 (`xiaomi/sheng`) | `SM8550` | Private `qualcomm-common` | `@Mark8924` |
-| Huawei MatePad 11 (`huawei/dby-w09`) | `SM8250` | Private `qualcomm-common` | `@UBC2008` |
-| Xiaomi Pad 5 Pro (`xiaomi/elish`) | `SM8250-AC` | Private `qualcomm-common` | `@Lw5959` |
-| Motorola Moto G54 5G (`motorola/cancunf`) | `MT6855` | Private `mediatek-mt6855-{bsp,kernel}` | `@Cookie222333` |
-| Xiaomi Mi TV Master 77 OLED (`xiaomi/tschick`, `L77M7-Z1`) | `MT5895` | Private `mediatek-mt5895-{bsp,kernel}` (TV, Stage 0, Linux 6.18 LTS / PanVK) | `@Hi-Jiajun` |
+| Xiaomi Pad 7 Ultra (`jinghu`) | `XRING O1` | `Incubating` | `@wfqefwqf`, `@ayyy7128`, `@Lw5959` |
+| Xiaomi Pad 7S Pro (`violin`) | `XRING O1` | `Incubating` | `@ChaYeWuu` |
+| iPhone 6s / 6s Plus (`snowcastle`) | `Apple A9` | `Stage 1-2` | `@NanoTurtle1145` |
+| OPPO R11s (`r11s`) | `SDM660` | `Incubating` | `@NanoTurtle1145` |
+| OnePlus Pad 3 Pro (`opd2513`) | `SM8850` | `Incubating` | `@ljlVink` |
+| Honor WIN (`aap-an00`) | `SM8850` | `Incubating` | `@Moss37` |
+| Xiaomi Pad 6S Pro (`sheng`) | `SM8550` | `Incubating` | `@Mark8924` |
+| Huawei MatePad 11 (`dby-w09`) | `SM8250` | `Incubating` | `@UBC2008` |
+| Xiaomi Pad 5 Pro (`elish`) | `SM8250-AC` | `Incubating` | `@Lw5959` |
+| Moto G54 5G (`cancunf`) | `MT6855` | `Incubating` | `@Cookie222333` |
+| Mi TV Master 77 (`tschick`) | `MT5895` | `Stage 0` | `@Hi-Jiajun` |
 
 </details>
 
-## Core Repositories
+## Key Repositories
+
+Public footprint: **16 dual-org public repos** (`PaeoniaOS`: 11, `PaeoniaOS-Devices`: 5) plus **6 personal companion repos** (`Hi-Jiajun/*`).
 
 | Repository | License | Role |
 | :--- | :--- | :--- |
-| [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) | `Apache-2.0` | Cross-silicon Stage-1 boot, Bionic Sidecar, GPU cross-ABI bridge, Android container runtime, and device extensions. |
-| [`PaeoniaOS/builder`](https://github.com/PaeoniaOS/builder) | `Apache-2.0` | `device.yaml` schema, Route A/B BYOF planner, 16-worker EROFS tools, and `MS_BIND` hot-mount debug tool. |
-| [`PaeoniaOS/gki-sdk`](https://github.com/PaeoniaOS/gki-sdk) | `MIT` | Pure-Python offline Linux GKI 6.x ABI, KMI, KCFI, BTF, and DTBO verifier. |
-| [`PaeoniaOS/recovery`](https://github.com/PaeoniaOS/recovery) | `Apache-2.0` | Cross-silicon graphical recovery (`PaeoniaOS Recovery`) with LVGL, Fastbootd, and HDC Sideload. |
-| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only` | **RFC / Directory Scaffold (No Source Code Yet)** — planned home for shared OHOS kernel drivers and LTS Kconfigs. |
-| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT` | **RFC / Directory Scaffold (No Source Code Yet)** — planned home for OHOS Mesa 3D WSI, Vulkan ICD templates, and GPU recipes. |
-| [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices) | `Apache-2.0` | Declarative device registry and authoritative porting matrix. |
-| [`PaeoniaOS/plugin`](https://github.com/PaeoniaOS/plugin) | Per-plugin | Optional standalone plugins isolated per directory without static linking into core. |
-| [`PaeoniaOS/docs`](https://github.com/PaeoniaOS/docs) | `CC-BY-4.0` | Bilingual VitePress documentation site served at [`paeoniaos.com`](https://paeoniaos.com/). |
-| [`PaeoniaOS/.github`](https://github.com/PaeoniaOS/.github) | `MIT` | Organization policies, dual-theme brand diagrams, issue templates, and shared CI gates. |
+| [`PaeoniaOS/core`][core] | `Apache-2.0` | Stage-1 boot, Sidecar IPC, GPU bridge, container |
+| [`PaeoniaOS/builder`][builder] | `Apache-2.0` | Manifest validator, dry-run planner, `fs-tools` |
+| [`PaeoniaOS/gki-sdk`][gki] | `MIT` | Pure-Python offline GKI 6.x ABI & DTBO checks |
+| [`PaeoniaOS/recovery`][rec] | `Apache-2.0` | Cross-silicon LVGL recovery, Fastbootd, HDC |
+| [`ohos-kernel-drivers`][kdrv] | `GPL-2.0-only` | `RFC scaffold` (no source code yet) |
+| [`mesa-ohos`][mesa] | `MIT` | `RFC scaffold` (no source code yet) |
+| [`PaeoniaOS/devices`][devs] | `Apache-2.0` | Declarative registry & active porting matrix |
+| [`PaeoniaOS/plugin`][plug] | Per-plugin | Directory-isolated optional plugins (`cb1-hdr`) |
+| [`PaeoniaOS/docs`][docs] | `CC-BY-4.0` | Bilingual VitePress portal (`paeoniaos.com`) |
+| [`PaeoniaOS/.github`][org-gh] | `MIT` | Policies, dual-theme diagrams, shared CI gates |
 
 ## References & Credits
 
-- Core upstream platforms: [OpenHarmony](https://www.openharmony.cn/) ([GitCode](https://gitcode.com/openharmony)), [Linux Kernel](https://www.kernel.org/) ([Docs](https://docs.kernel.org/)), [Android Open Source Project (AOSP)](https://source.android.com/), and [Android GKI](https://source.android.com/docs/core/architecture/kernel/generic-kernel-image)
-- Graphics, UI & workspace tooling: [Mesa 3D](https://www.mesa3d.org/), [LVGL](https://github.com/lvgl/lvgl), [`libhybris`](https://github.com/libhybris/libhybris), [Google `repo`](https://gerrit.googlesource.com/git-repo), and [SPDX License List](https://spdx.org/licenses/)
-- Full categorized catalog (52 verified upstream links): [paeoniaos.com/community/references](https://paeoniaos.com/community/references) and [Acknowledgements](https://paeoniaos.com/community/acknowledgements#acknowledgements)
+- Core upstreams: [OpenHarmony][ohos] ([GitCode][oh-git]), [Linux Kernel][linux] ([Docs][kdocs]), [AOSP][aosp], [Android GKI][gki-doc]
+- Graphics & tooling: [Mesa 3D][mesa-u], [LVGL][lvgl], [`libhybris`][hybris], [Google `repo`][repo], [SPDX][spdx]
+- Full 52-link catalog: [paeoniaos.com/community/references](https://paeoniaos.com/community/references) | [Acknowledgements](https://paeoniaos.com/community/acknowledgements#acknowledgements)
 
-## Docs & Community
+## Docs, Community & License
 
-- Architecture & checklist: [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) | [`Documentation/PORTING-CHECKLIST.md`](Documentation/PORTING-CHECKLIST.md) | [`paeoniaos.com`](https://paeoniaos.com/)
-- Community & intake: [Discussions](https://github.com/PaeoniaOS/PaeoniaOS/discussions) | QQ Group `913205784` | [New Device / RFC Issues](https://github.com/PaeoniaOS/.github/issues/new/choose)
-- Contributing & security: [`CONTRIBUTING.md`](CONTRIBUTING.md) (DCO 1.1 `git commit -s` required) | [`SECURITY.md`](SECURITY.md)
-- License: [Apache-2.0](LICENSE) ([`NOTICE`](NOTICE)). Independent open-source project, unaffiliated with Huawei, OpenAtom Foundation, Xiaomi, Qualcomm, MediaTek, Apple, or any hardware vendor.
+- Docs: [`paeoniaos.com`](https://paeoniaos.com/) | [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) | [`Documentation/PORTING-CHECKLIST.md`](Documentation/PORTING-CHECKLIST.md)
+- Community: [Discussions][disc] | QQ Group `913205784` | [Device / RFC Intake][intake]
+- Contributing & license: [`CONTRIBUTING.md`](CONTRIBUTING.md) (DCO 1.1 `git commit -s`) | [`SECURITY.md`](SECURITY.md) | [Apache-2.0](LICENSE) ([`NOTICE`](NOTICE)). Independent open-source project, unaffiliated with any hardware vendor.
+
+[legal]: https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md
+[matrix]: https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.md
+[core]: https://github.com/PaeoniaOS/core
+[builder]: https://github.com/PaeoniaOS/builder
+[gki]: https://github.com/PaeoniaOS/gki-sdk
+[rec]: https://github.com/PaeoniaOS/recovery
+[kdrv]: https://github.com/PaeoniaOS/ohos-kernel-drivers
+[mesa]: https://github.com/PaeoniaOS/mesa-ohos
+[devs]: https://github.com/PaeoniaOS/devices
+[plug]: https://github.com/PaeoniaOS/plugin
+[docs]: https://github.com/PaeoniaOS/docs
+[org-gh]: https://github.com/PaeoniaOS/.github
+[ohos]: https://www.openharmony.cn/
+[oh-git]: https://gitcode.com/openharmony
+[linux]: https://www.kernel.org/
+[kdocs]: https://docs.kernel.org/
+[aosp]: https://source.android.com/
+[gki-doc]: https://source.android.com/docs/core/architecture/kernel/generic-kernel-image
+[mesa-u]: https://www.mesa3d.org/
+[lvgl]: https://github.com/lvgl/lvgl
+[hybris]: https://github.com/libhybris/libhybris
+[repo]: https://gerrit.googlesource.com/git-repo
+[spdx]: https://spdx.org/licenses/
+[disc]: https://github.com/PaeoniaOS/PaeoniaOS/discussions
+[intake]: https://github.com/PaeoniaOS/.github/issues/new/choose
