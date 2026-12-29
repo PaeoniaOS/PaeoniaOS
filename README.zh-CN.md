@@ -79,18 +79,18 @@ repo sync -j$(nproc)
 | 机型 | 芯片平台 | 阶段 | 当前真机进展 | 维护者 |
 | :--- | :--- | :--- | :--- | :--- |
 | 小米 15S Pro（`xiaomi/dijun`） | `XRING O1` | Stage 3 | Linux 6.18 补丁栈与 12 套 HAL 已公开，真机验证 Day-0 `SELinux Enforcing=1`。 | `@Hi-Jiajun` |
+| 华为 MatePad Air 2024 柔光版（`huawei/bky-w20n`） | `Kirin T90` | Stage 3 | `6.18.67-lts` Fix 4-P2（`sdd87` `NO-GO`，`tmpfs`）+ `5.10.43 #20` H1-B2 TEEOS；原生 `SLG .130` V2.5 `Enforcing=1`。 | `@ljlVink`、`@Hi-Jiajun` |
 | 小米平板 7 Ultra（`xiaomi/jinghu`） | `XRING O1` | 私有孵化 | Slot-A 真机已验离电启动、`3200x2136@120Hz` 桌面、120Hz 触控与 `hdcd`。 | `@wfqefwqf`、`@ayyy7128`、`@Lw5959` |
 | 华为擎云 L420x（`huawei/qingyun-l420x`） | `Kirin 9000C` | Stage 1 | 原厂内核已输出 CPU/DRM 画面并通以太网 SSH，原生 OHOS 桌面受阻于 `SA10`。 | `@echx9` |
 | Apple iPhone 6s / 6s Plus（`apple/snowcastle`） | `Apple A9` | Stage 1-2 | 16 KiB 页主线 Linux 真机点亮 OHOS 桌面，并推进实验性 Mesa PowerVR Vulkan。 | `@NanoTurtle1145` |
 | OPPO R11s（`oppo/r11s`） | `SDM660` | 私有孵化 | 主线 Linux 与 `edk2-msm` UEFI 已就绪，正推进 Mesa Freedreno `FD5xx` 适配。 | `@NanoTurtle1145` |
 
 <details>
-<summary>查看其余 9 款私有孵化中的 2+2 机型</summary>
+<summary>查看其余 8 款私有孵化中的 2+2 机型</summary>
 
 | 机型 | 芯片平台 | 共享芯片仓 / 复用池 | 维护者 |
 | :--- | :--- | :--- | :--- |
 | 小米平板 7S Pro 12.5（`xiaomi/violin`） | `XRING O1` | 公开 `xiaomi-xring-o1-{bsp,kernel}` | `@ChaYeWuu` |
-| 华为 MatePad Air 2024 柔光版（`huawei/bky-w20n`） | `Kirin T90` | 公开 `hisilicon-charlotte-{bsp,kernel}` | `@ljlVink`、`@Hi-Jiajun` |
 | 一加平板 3 Pro（`oneplus/opd2513`） | `SM8850` | 私有 `qualcomm-common` | `@ljlVink` |
 | 荣耀 WIN（`honor/aap-an00`） | `SM8850` | 私有 `qualcomm-common` | `@Moss37` |
 | 小米平板 6S Pro 12.4（`xiaomi/sheng`） | `SM8550` | 私有 `qualcomm-common` | `@Mark8924` |
