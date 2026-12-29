@@ -403,7 +403,7 @@ form_factor = "phone"
 soc = "qualcomm-sdm660"
 status_tier = "incubating"
 stage = "Incubating (Mainline Linux + edk2-msm UEFI Base Ready)"
-stage_zh = "私有孵化（主线 Linux + edk2-msm UEFI 底座就绪，适配推进中）"
+stage_zh = "私有孵化（主线 Linux + edk2-msm UEFI 引导环境就绪，适配推进中）"
 team = "PaeoniaOS-Devices/team-qualcomm-sdm660"
 maintainers = ["NanoTurtle1145"]
 bsp_repo = "PaeoniaOS-Devices/qualcomm-sdm660-bsp"
@@ -416,7 +416,7 @@ firmware_repo = "PaeoniaOS-Devices/oppo-r11s-firmware"
 firmware_visibility = "permanent-private"
 common_repo = "PaeoniaOS-Devices/qualcomm-common"
 notes = "Mainline Linux and edk2-msm UEFI foundation ready; shares qualcomm-common and Mesa Freedreno FD5xx collaboration track."
-notes_zh = "主线 Linux 与 edk2-msm UEFI 底座已就绪，共享 qualcomm-common 与 Mesa Freedreno FD5xx 图形协同轨。"
+notes_zh = "主线 Linux 与 edk2-msm UEFI 引导环境已就绪，共享 qualcomm-common 与 Mesa Freedreno FD5xx 图形协同轨。"
 
 [[device]]
 id = "motorola/cancunf"
