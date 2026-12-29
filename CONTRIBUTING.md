@@ -32,6 +32,14 @@ python3 -B -m unittest discover -s tests -v
 ./paeonia init --device xiaomi/dijun --dry-run
 ```
 
+## Documentation & Cross-Repo Sync on Push / PR
+
+Pushing changes or opening a PR that modifies `./paeonia` CLI behavior, `manifests/`, milestone status, or device/BSP/kernel availability is not considered complete until linked documentation is synchronized:
+
+- **In-repo bilingual READMEs & docs**: Update `README.md`, `README.zh-CN.md`, and relevant `Documentation/*.md` files in the same PR whenever CLI flags, manifest schemas/entries, or workspace layouts change.
+- **Cross-repo sync**: Keep `manifests/devices.toml` and `README*.md` aligned with [`PaeoniaOS/docs`](https://github.com/PaeoniaOS/docs) (bilingual device/guide pages and `docs/public/llms.txt`), [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices) (`PORTING-MATRIX*.md` and `device.yaml`), organization `profile/README*.md` ([`PaeoniaOS/.github`](https://github.com/PaeoniaOS/.github) / [`PaeoniaOS-Devices/.github`](https://github.com/PaeoniaOS-Devices/.github)), and sibling public `*-bsp` / `*-kernel` repositories.
+- **Private repo formatting & `Draft` PR rule**: Reference private repositories (`*-overlay`, `*-firmware`, `*-dev`, `qualcomm-common`) in inline code only with zero 404 external links. Keep PRs as `Draft` until local verification and linked documentation updates are finished.
+
 ## Hygiene & Repository Routing
 
 - No `.so`, `.ko`, `.img`, `.erofs`, `.hap`, `.apk`, `.ta`, `.bin`, `.fw`, `.dtb`, `.dtbo`, `.aml`, `.o`, `.a`, `.pyc`, `.ttf`, `.otf`, `.sdf`, or raster images (`assets/` holds vector SVGs only).

@@ -32,6 +32,14 @@ python3 -B -m unittest discover -s tests -v
 ./paeonia init --device xiaomi/dijun --dry-run
 ```
 
+## 提交与 PR 联动更新 README、官网与清单
+
+推送代码或发起 PR 涉及 `./paeonia` CLI 行为、`manifests/` 清单、里程碑进展或设备/BSP/内核仓状态变化时，未同步关联文档前不宣告完整收口：
+
+- **本仓双语 README 与文档**：修改 CLI 参数、清单字段/条目或目录结构时，必须在同一 PR 同步更新 `README.md`、`README.zh-CN.md` 及相关 `Documentation/*.md`。
+- **跨仓联动同步**：保持本仓 `manifests/devices.toml`、`README*.md` 与 [`PaeoniaOS/docs`](https://github.com/PaeoniaOS/docs)（官网双语机型/指引页与 `docs/public/llms.txt`）、[`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices)（`PORTING-MATRIX*.md` 与 `device.yaml`）、组织主页 `profile/README*.md`（[`PaeoniaOS/.github`](https://github.com/PaeoniaOS/.github) / [`PaeoniaOS-Devices/.github`](https://github.com/PaeoniaOS-Devices/.github)）及兄弟公开 `*-bsp` / `*-kernel` 仓一致。
+- **私有仓写法与 `Draft` PR 纪律**：私有仓（`*-overlay`、`*-firmware`、`*-dev`、`qualcomm-common`）仅用行内代码标注，禁止写入 404 外链；未完成本地校验与关联文档同步前保持 `Draft` PR。
+
 ## 合规检查与归仓路由
 
 - 不提交 `.so`、`.ko`、`.img`、`.erofs`、`.hap`、`.apk`、`.ta`、`.bin`、`.fw`、`.dtb`、`.dtbo`、`.aml`、`.o`、`.a`、`.pyc`、`.ttf`、`.otf`、`.sdf` 或位图文件（`assets/` 仅放矢量 SVG）。
