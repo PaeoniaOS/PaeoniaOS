@@ -1,0 +1,31 @@
+PaeoniaOS/PaeoniaOS
+Copyright 2026 PaeoniaOS Contributors
+
+This product includes software developed by PaeoniaOS Contributors.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Scope and Non-Affiliation:
+PaeoniaOS is not a standalone operating system or distribution. It is an
+independent open-source porting project bringing HarmonyOS and OpenHarmony
+to non-native ARM64 and x86_64 hardware. Zero proprietary firmware or
+commercial prebuilt system images are included in this repository.
+
+Third-Party Notices and Acknowledgements:
+
+1. OpenHarmony Project (Apache-2.0)
+   Upstream open-source operating system architecture, HDI/VDI interfaces,
+   and system service specifications.
+
+2. Linux Kernel and AOSP (GPL-2.0-only / Apache-2.0)
+   Standard kernel subsystems, DRM/KMS, DMA-BUF, ConfigFS, and UAPI contracts.
+
+3. Mesa 3D (MIT)
+   Open-source graphics driver stack (PanVK, Turnip, Freedreno, PowerVR,
+   Venus, Zink) referenced for cross-silicon GPU enablement.
+
+4. Brand Assets (assets/*.svg)
+   Pure vector SVG assets mirrored from PaeoniaOS/.github/brand/.
+   Wordmark set in HarmonyOS Sans (Huawei Free Commercial License), outlined
+   to static vector paths with zero binary font files redistributed.
+
+All third-party product names and trademarks belong to their respective owners.

@@ -1,0 +1,148 @@
+# SPDX-License-Identifier: Apache-2.0
+# PaeoniaOS Core Components & Cross-Silicon Reuse Pools Catalog
+
+schema_version = 1
+
+[[component]]
+id = "core"
+repo = "PaeoniaOS/core"
+url = "https://github.com/PaeoniaOS/core.git"
+default_branch = "main"
+path = "core"
+layer = "runtime"
+license = "Apache-2.0"
+visibility = "public"
+default_sync = true
+role = "Cross-silicon PID1 early-bringup, Sidecar runtime, in-process GPU bridge, device-parts, and container runtime"
+role_zh = "跨芯片 PID1 早期引导、Sidecar 运行态、进程内 GPU 桥接、device-parts 与容器运行态"
+
+[[component]]
+id = "builder"
+repo = "PaeoniaOS/builder"
+url = "https://github.com/PaeoniaOS/builder.git"
+default_branch = "main"
+path = "builder"
+layer = "tooling"
+license = "Apache-2.0"
+visibility = "public"
+default_sync = true
+role = "Declarative device manifest schema, Route A/B BYOF planner, 16-worker EROFS tooling, and hotbind harness"
+role_zh = "声明式机型 Schema、路线 A/B 本地合成规划器、统一 EROFS 工具链与热调夹具"
+
+[[component]]
+id = "gki-sdk"
+repo = "PaeoniaOS/gki-sdk"
+url = "https://github.com/PaeoniaOS/gki-sdk.git"
+default_branch = "main"
+path = "tools/gki-sdk"
+layer = "verification"
+license = "MIT"
+visibility = "public"
+default_sync = true
+role = "Pure-Python offline verifier for Linux GKI 6.x ABI, KMI, KCFI, BTF, and DeviceTree overlays"
+role_zh = "纯 Python 离线校验工具箱，覆盖 Linux GKI 6.x ABI、KMI、KCFI、BTF 与设备树叠加层"
+
+[[component]]
+id = "recovery"
+repo = "PaeoniaOS/recovery"
+url = "https://github.com/PaeoniaOS/recovery.git"
+default_branch = "main"
+path = "recovery"
+layer = "recovery"
+license = "Apache-2.0"
+visibility = "public"
+default_sync = true
+role = "Cross-silicon graphical recovery engine with LVGL UI, Fastbootd, HDC sideload, and boot control core"
+role_zh = "跨芯片图形恢复核心引擎，内置 LVGL 界面、Fastbootd、HDC 线刷与启动控制核心"
+
+[[component]]
+id = "ohos-kernel-drivers"
+repo = "PaeoniaOS/ohos-kernel-drivers"
+url = "https://github.com/PaeoniaOS/ohos-kernel-drivers.git"
+default_branch = "main"
+path = "kernel/ohos-kernel-drivers"
+layer = "kernel-pool"
+license = "GPL-2.0-only"
+visibility = "public"
+default_sync = true
+role = "Cross-silicon OpenHarmony/HarmonyOS Linux kernel drivers and Kconfig fragments (accesstokenid, ashmem, ion-compat)"
+role_zh = "跨芯片 OpenHarmony/HarmonyOS 通用内核驱动与 Kconfig 片段（accesstokenid、ashmem、ion-compat）"
+
+[[component]]
+id = "mesa-ohos"
+repo = "PaeoniaOS/mesa-ohos"
+url = "https://github.com/PaeoniaOS/mesa-ohos.git"
+default_branch = "main"
+path = "graphics/mesa-ohos"
+layer = "graphics-pool"
+license = "MIT"
+visibility = "public"
+default_sync = true
+role = "Cross-silicon Mesa 3D OpenHarmony WSI, Vulkan ICD templates, and Turnip/Freedreno/PowerVR/PanVK/Venus recipes"
+role_zh = "跨芯片 Mesa 3D OpenHarmony WSI、Vulkan ICD 模板与 Turnip/Freedreno/PowerVR/PanVK/Venus 配方"
+
+[[component]]
+id = "devices"
+repo = "PaeoniaOS/devices"
+url = "https://github.com/PaeoniaOS/devices.git"
+default_branch = "main"
+path = "devices"
+layer = "registry"
+license = "Apache-2.0"
+visibility = "public"
+default_sync = true
+role = "Declarative device registry (devices/<vendor>/<codename>/) and authoritative active porting matrix"
+role_zh = "支持机型声明式注册索引（devices/<厂商>/<代号>/）与全员在研花名册权威源"
+
+[[component]]
+id = "plugin"
+repo = "PaeoniaOS/plugin"
+url = "https://github.com/PaeoniaOS/plugin.git"
+default_branch = "main"
+path = "plugin"
+layer = "plugins"
+license = "Multi-license"
+visibility = "public"
+default_sync = false
+role = "Optional standalone multi-license feature plugins with strict mere-aggregation license isolation"
+role_zh = "按子目录独立授权的可选功能扩展插件集合，与核心代码保持严格许可隔离"
+
+[[component]]
+id = "docs"
+repo = "PaeoniaOS/docs"
+url = "https://github.com/PaeoniaOS/docs.git"
+default_branch = "main"
+path = "docs"
+layer = "documentation"
+license = "CC-BY-4.0"
+visibility = "public"
+default_sync = false
+role = "Bilingual VitePress documentation portal served at https://paeoniaos.com/"
+role_zh = "中英双语 VitePress 官方文档站源码（托管于 https://paeoniaos.com/）"
+
+[[shared_pool]]
+id = "ohos-kernel-drivers"
+repo = "PaeoniaOS/ohos-kernel-drivers"
+url = "https://github.com/PaeoniaOS/ohos-kernel-drivers.git"
+license = "GPL-2.0-only"
+visibility = "public"
+scope = "all-socs"
+path = "kernel/ohos-kernel-drivers"
+
+[[shared_pool]]
+id = "mesa-ohos"
+repo = "PaeoniaOS/mesa-ohos"
+url = "https://github.com/PaeoniaOS/mesa-ohos.git"
+license = "MIT"
+visibility = "public"
+scope = "all-socs"
+path = "graphics/mesa-ohos"
+
+[[shared_pool]]
+id = "qualcomm-common"
+repo = "PaeoniaOS-Devices/qualcomm-common"
+url = "https://github.com/PaeoniaOS-Devices/qualcomm-common.git"
+license = "Apache-2.0"
+visibility = "private"
+scope = "qualcomm"
+path = "silicon/qualcomm-common"

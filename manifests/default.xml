@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- PaeoniaOS Public Workspace Manifest (Google git-repo compatible) -->
+<manifest>
+  <remote name="paeoniaos" fetch="https://github.com/PaeoniaOS/" />
+  <remote name="paeoniaos-devices" fetch="https://github.com/PaeoniaOS-Devices/" />
+
+  <default remote="paeoniaos" revision="main" sync-j="4" />
+
+  <!-- Core Runtime, Tooling & Verification -->
+  <project name="core" path="core" groups="default,core" />
+  <project name="builder" path="builder" groups="default,tooling" />
+  <project name="gki-sdk" path="tools/gki-sdk" groups="default,verification" />
+  <project name="recovery" path="recovery" groups="default,recovery" />
+  <project name="devices" path="devices" groups="default,registry" />
+
+  <!-- Cross-Silicon Shared Driver & Graphics Reuse Pools -->
+  <project name="ohos-kernel-drivers" path="kernel/ohos-kernel-drivers" groups="default,kernel-pool" />
+  <project name="mesa-ohos" path="graphics/mesa-ohos" groups="default,graphics-pool" />
+
+  <!-- Optional Plugins & Bilingual Documentation Portal -->
+  <project name="plugin" path="plugin" groups="optional,plugins" />
+  <project name="docs" path="docs" groups="optional,docs" />
+
+  <!-- Public Silicon BSP & Kernel Repositories (PaeoniaOS-Devices) -->
+  <project name="xiaomi-xring-o1-bsp" path="silicon/xiaomi-xring-o1-bsp" remote="paeoniaos-devices" groups="default,silicon,xiaomi-xring-o1" />
+  <project name="xiaomi-xring-o1-kernel" path="silicon/xiaomi-xring-o1-kernel" remote="paeoniaos-devices" groups="default,silicon,xiaomi-xring-o1" />
+  <project name="hisilicon-charlotte-bsp" path="silicon/hisilicon-charlotte-bsp" remote="paeoniaos-devices" groups="default,silicon,hisilicon-charlotte" />
+  <project name="hisilicon-charlotte-kernel" path="silicon/hisilicon-charlotte-kernel" remote="paeoniaos-devices" groups="default,silicon,hisilicon-charlotte" />
+</manifest>

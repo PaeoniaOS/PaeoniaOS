@@ -1,0 +1,6 @@
+* text=auto eol=lf
+paeonia text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.bat -text
+*.cmd -text
