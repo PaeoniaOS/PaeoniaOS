@@ -10,10 +10,10 @@ PaeoniaOS 为非原生 ARM64 与 x86_64 设备提供运行 **HarmonyOS 与 OpenH
 
 | 对比项 | 路线 A（纯开源 `ohos-oss`） | 路线 B（本地 BYOF `hmos-donor`） |
 | :--- | :--- | :--- |
-| 系统来源 | 上游 `OpenHarmony`（`Apache-2.0`） | 机主在本地从本人已解锁设备提取只读分区，经 `PaeoniaOS/builder` 合成 |
-| 图形栈 | `Mesa 3D`（`Turnip`、`Freedreno`、`PowerVR`、`PanVK`、`Venus`）或 DRM/KMS 软件路径 | 开源 GPU 驱动，或通过进程内 `hybris-bridge` 对接本地原厂用户态驱动 |
-| 分发边界 | 直接从公开源码树构建 | 远端零闭源固件，仅发布开源工具链与 `device.yaml` 规格 |
-| 适用场景 | Day-1 点亮、主线/GKI 内核验证、开源 Mesa 图形研发 | 轻侵入释放硬件能力（优先 `bind-mount`，尽量不重压 `system.img`） |
+| 系统来源 | 上游 `OpenHarmony`（`Apache-2.0`） | 本机提取已解锁设备只读分区，由 `builder` 规划合成 |
+| 图形栈 | `Mesa 3D` 或 DRM/KMS 软件路径 | 开源 GPU 驱动或进程内 `hybris-bridge` 桥接本地库 |
+| 分发边界 | 直接从公开源码树构建 | 远端零闭源，仅发布开源工具链与 `device.yaml` |
+| 适用场景 | Day-1 点亮、内核验证与开源 Mesa 研发 | 轻侵入释放硬件（优先 `bind-mount`） |
 
 以下 3 项条件同时满足至少 2 项时，社区主力研发转向路线 A（`ohos-oss`）：
 1. 开源兼容层能够稳定运行主流日常应用。
@@ -37,11 +37,11 @@ flowchart TD
     Hub["PaeoniaOS/PaeoniaOS (清单与 ./paeonia CLI)"]
     Core["PaeoniaOS/core (5 个运行时模块)"]
     Tools["PaeoniaOS/builder + gki-sdk + recovery"]
-    KPool["PaeoniaOS/ohos-kernel-drivers (GPL-2.0-only)"]
-    GPool["PaeoniaOS/mesa-ohos (MIT)"]
-    QPool["PaeoniaOS-Devices/qualcomm-common (Apache-2.0)"]
-    SoC["PaeoniaOS-Devices/<厂商>-<芯片>-{bsp,kernel}"]
-    Board["PaeoniaOS-Devices/<品牌>-<代号>-{overlay,firmware}"]
+    KPool["PaeoniaOS/ohos-kernel-drivers (RFC 骨架)"]
+    GPool["PaeoniaOS/mesa-ohos (RFC 骨架)"]
+    QPool["PaeoniaOS-Devices/qualcomm-common (私有孵化)"]
+    SoC["PaeoniaOS-Devices/厂商-芯片-bsp 与 kernel"]
+    Board["PaeoniaOS-Devices/品牌-代号-overlay 与 firmware"]
 
     Hub --> Core
     Hub --> Tools
@@ -55,22 +55,22 @@ flowchart TD
     SoC --> Board
 ```
 
-| 复用池 | 协议与可见性 | 内容 |
+| 复用池 | 协议与状态 | 规划内容 |
 | :--- | :--- | :--- |
-| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only`（公开） | `accesstokenid/`、`ashmem/`、`ion-compat/` 及 Linux `5.10`/`6.6`/`6.12`/`6.18`/主线 Kconfig 片段 |
-| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT`（公开） | `wsi-ohos/`、Vulkan ICD 模板（`icd/`）与 `Turnip`/`Freedreno FD5xx`/`PowerVR pvr + Zink`/`PanVK`/`Venus` 配方 |
-| [`PaeoniaOS-Devices/qualcomm-common`](https://github.com/PaeoniaOS-Devices/qualcomm-common) | `Apache-2.0`（私有孵化） | 跨代高通用户态共用适配（`qrtr-glink/`、`audio-spf/`、`fastrpc/`、`wcn-connectivity/`），由 `SM8850`/`SM8550`/`SM8250`/`SDM660` 团队共享 |
+| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only`（公开，RFC 骨架） | 规划 `accesstokenid/`、`ashmem/`、`ion-compat/` 与 LTS Kconfig（源码待合入） |
+| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT`（公开，RFC 骨架） | 规划 `wsi-ohos/`、`icd/` 与开源 GPU 驱动配方（源码待合入） |
+| `PaeoniaOS-Devices/qualcomm-common` | `Apache-2.0`（私有孵化） | 跨代高通用户态共用层（`qrtr-glink`、`audio-spf`、`fastrpc`、`wcn-connectivity`） |
 
 ## `2+2` 仓库分层与可见性保险丝
 
 [`PaeoniaOS-Devices`](https://github.com/PaeoniaOS-Devices) 中每台在研机型对应四座仓库，芯片共用代码与单机覆盖层按协议和可见性拆开：
 
-| 仓库命名 | 协议 | 可见性 | 内容 |
+| 仓库模式 | 协议 | 可见性 | 职责范围 |
 | :--- | :--- | :--- | :--- |
-| `<厂商>-<芯片>-bsp` | `Apache-2.0` | 私有孵化 -> Stage 3+ 脱敏公开 | 芯片级 HAL、VDI/HDI 桥接、恢复胶水与 `profiles/<厂商>/<代号>/` |
-| `<厂商>-<芯片>-kernel` | `GPL-2.0-only` | 私有孵化 -> Stage 3+ 脱敏公开 | 纯文本内核补丁、`.dts`/`.dtsi` 设备树、defconfig 与树外 `.c` 模块 |
-| `<品牌>-<代号>-overlay` | `Apache-2.0` | 私有孵化 -> Stage 3+ 脱敏公开 | 单机板级覆盖配置、屏参/触控/音频微调与 `BUILD.gn` / `common/` 挂接 |
-| `<品牌>-<代号>-firmware` | 无开源再分发许可 | 永久私有 | 本地 BYOF 校验清单（`SHA256SUMS.example`）、校准分区映射与私有暂存 |
+| `vendor-soc-bsp` | `Apache-2.0` | 私有孵化 -> Stage 3+ 公开 | 芯片级 HAL、VDI/HDI 桥接与 `profiles/` |
+| `vendor-soc-kernel` | `GPL-2.0-only` | 私有孵化 -> Stage 3+ 公开 | 纯文本内核补丁、设备树、defconfig 与树外 `.c` 模块 |
+| `brand-codename-overlay` | `Apache-2.0` | 私有孵化 -> Stage 3+ 公开 | 单机板级覆盖配置与 `BUILD.gn` / `common/` 挂接 |
+| `brand-codename-firmware` | 无再分发许可 | 永久私有 | 本地 BYOF 校验清单（`SHA256SUMS.example`）与私有暂存 |
 
 CI 强制执行的可见性与历史约束：
 - `PaeoniaOS/.github/.github/workflows/reusable-hygiene-gate.yml@main` 在第一步校验：任何公开仓库只要以 `-firmware`、`-dev`、`-private` 结尾或带有 `incubation_mode: true`，直接以 `exit 1` 阻断。

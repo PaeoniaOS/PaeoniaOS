@@ -65,8 +65,8 @@ layer = "kernel-pool"
 license = "GPL-2.0-only"
 visibility = "public"
 default_sync = true
-role = "Cross-silicon OpenHarmony/HarmonyOS Linux kernel drivers and Kconfig fragments (accesstokenid, ashmem, ion-compat)"
-role_zh = "跨芯片 OpenHarmony/HarmonyOS 通用内核驱动与 Kconfig 片段（accesstokenid、ashmem、ion-compat）"
+role = "Status: RFC / Directory Scaffold (No Source Code Yet). Planned home for shared OHOS kernel drivers and LTS Kconfig fragments"
+role_zh = "状态：RFC 与目录骨架（源码待合入）。规划承载跨芯片 OHOS 通用内核驱动与 LTS Kconfig 片段"
 
 [[component]]
 id = "mesa-ohos"
@@ -78,8 +78,8 @@ layer = "graphics-pool"
 license = "MIT"
 visibility = "public"
 default_sync = true
-role = "Cross-silicon Mesa 3D OpenHarmony WSI, Vulkan ICD templates, and Turnip/Freedreno/PowerVR/PanVK/Venus recipes"
-role_zh = "跨芯片 Mesa 3D OpenHarmony WSI、Vulkan ICD 模板与 Turnip/Freedreno/PowerVR/PanVK/Venus 配方"
+role = "Status: RFC / Directory Scaffold (No Source Code Yet). Planned home for Mesa 3D OpenHarmony WSI, Vulkan ICD templates, and GPU recipes"
+role_zh = "状态：RFC 与目录骨架（源码待合入）。规划承载 OpenHarmony Mesa 3D WSI、Vulkan ICD 模板与开源 GPU 配方"
 
 [[component]]
 id = "devices"
