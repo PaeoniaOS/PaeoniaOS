@@ -75,14 +75,13 @@ repo sync -j$(nproc)
   </picture>
 </p>
 
-## Hardware Bring-Up Status (10 SoCs / 14 Devices)
+## Hardware Bring-Up Status (9 SoCs / 13 Devices)
 
 Tracked in [`manifests/devices.toml`](manifests/devices.toml) and [`PaeoniaOS/devices/PORTING-MATRIX.md`](https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.md). Private incubation repos grant read-only `triage` to `team-all-porters` and move public only after a zero-binary clean-history export; `*-firmware` repos stay permanently private.
 
 | Device | SoC | Stage | Hardware Summary | Maintainers |
 | :--- | :--- | :--- | :--- | :--- |
 | Xiaomi 15S Pro (`xiaomi/dijun`) | `XRING O1` | Stage 3 | Linux 6.18 patch stack, 12 public HALs, and Day-0 `SELinux Enforcing=1` verified. | `@Hi-Jiajun` |
-| Huawei MatePad Air 2024 (Soft Light Edition) (`huawei/bky-w20n`) | `Kirin T90` | Stage 3 | `6.18.67-lts` Fix 4-P2 (`sdd87` `NO-GO`, `tmpfs`) + `5.10.43 #20` H1-B2 TEEOS; native `SLG .130` V2.5 `Enforcing=1`. | `@ljlVink`, `@Hi-Jiajun` |
 | Xiaomi Pad 7 Ultra (`xiaomi/jinghu`) | `XRING O1` | Incubating | Slot-A standalone boot, `3200x2136@120Hz` desktop, 120Hz touch, and `hdcd` verified. | `@wfqefwqf`, `@ayyy7128`, `@Lw5959` |
 | Huawei Qingyun L420x (`huawei/qingyun-l420x`) | `Kirin 9000C` | Stage 1 | Stock kernel boots with CPU/DRM live frames and Ethernet SSH; desktop blocked at `SA10`. | `@echx9` |
 | Apple iPhone 6s / 6s Plus (`apple/snowcastle`) | `Apple A9` | Stage 1-2 | 16 KiB-page mainline Linux boots OHOS desktop with experimental Mesa PowerVR Vulkan. | `@NanoTurtle1145` |
