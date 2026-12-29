@@ -34,7 +34,6 @@ EXPECTED_CORE_COMPONENTS = {
 EXPECTED_SOC_IDS = {
     "xiaomi-xring-o1",
     "hisilicon-kirin9000c",
-    "hisilicon-kirint90",
     "qualcomm-sm8850",
     "qualcomm-sm8550",
     "qualcomm-sm8250",
@@ -49,7 +48,6 @@ EXPECTED_DEVICE_IDS = {
     "xiaomi/jinghu",
     "xiaomi/violin",
     "huawei/qingyun-l420x",
-    "huawei/bky-w20n",
     "apple/snowcastle",
     "oneplus/opd2513",
     "honor/aap-an00",
@@ -97,19 +95,19 @@ class ManifestIntegrityTests(unittest.TestCase):
         pool_ids = {p["id"] for p in pools}
         self.assertEqual(pool_ids, {"ohos-kernel-drivers", "mesa-ohos", "qualcomm-common"})
 
-    def test_devices_toml_matrix_and_bky_w20n_naming(self) -> None:
+    def test_devices_toml_matrix_and_naming(self) -> None:
         data = paeonia_hub.load_devices(REPO_ROOT)
         self.assertEqual(data.get("schema_version"), 1)
 
         socs = data.get("soc", [])
         soc_ids = [s["id"] for s in socs]
-        self.assertEqual(len(soc_ids), 10)
+        self.assertEqual(len(soc_ids), 9)
         self.assertEqual(len(soc_ids), len(set(soc_ids)))
         self.assertEqual(set(soc_ids), EXPECTED_SOC_IDS)
 
         devices = data.get("device", [])
         dev_ids = [d["id"] for d in devices]
-        self.assertEqual(len(dev_ids), 14)
+        self.assertEqual(len(dev_ids), 13)
         self.assertEqual(len(dev_ids), len(set(dev_ids)))
         self.assertEqual(set(dev_ids), EXPECTED_DEVICE_IDS)
 
@@ -159,11 +157,10 @@ class ManifestIntegrityTests(unittest.TestCase):
                 f"Firmware repo for {dev['id']} must stay permanent-private",
             )
 
-        bky = paeonia_hub.find_device(data, "huawei/bky-w20n")
-        self.assertEqual(bky["model"], "Huawei MatePad Air 2024 (Soft Light Edition)")
-        self.assertEqual(bky["model_zh"], "华为 MatePad Air 2024 柔光版")
-        self.assertNotIn("MatePad Pro 12.2", bky["model"])
-        self.assertNotIn("MatePad Pro 12.2", bky["model_zh"])
+        l420x = paeonia_hub.find_device(data, "huawei/qingyun-l420x")
+        self.assertEqual(l420x["model"], "Huawei Qingyun L420x")
+        self.assertEqual(l420x["model_zh"], "华为擎云 L420x")
+        self.assertEqual(l420x["soc"], "hisilicon-kirin9000c")
 
         elish = paeonia_hub.find_device(data, "xiaomi/elish")
         self.assertEqual(elish["soc"], "qualcomm-sm8250")
@@ -232,13 +229,13 @@ class CliAndSecurityTests(unittest.TestCase):
         res_dev = self._run_cli("list-devices", "--json")
         self.assertEqual(res_dev.returncode, 0, res_dev.stderr)
         dev_payload = json.loads(res_dev.stdout)
-        self.assertEqual(len(dev_payload["socs"]), 10)
-        self.assertEqual(len(dev_payload["devices"]), 14)
+        self.assertEqual(len(dev_payload["socs"]), 9)
+        self.assertEqual(len(dev_payload["devices"]), 13)
 
-        res_show = self._run_cli("show", "huawei/bky-w20n")
+        res_show = self._run_cli("show", "huawei/qingyun-l420x")
         self.assertEqual(res_show.returncode, 0, res_show.stderr)
-        self.assertIn("Huawei MatePad Air 2024 (Soft Light Edition)", res_show.stdout)
-        self.assertIn("华为 MatePad Air 2024 柔光版", res_show.stdout)
+        self.assertIn("Huawei Qingyun L420x", res_show.stdout)
+        self.assertIn("华为擎云 L420x", res_show.stdout)
 
         res_tv = self._run_cli("show", "xiaomi/tschick")
         self.assertEqual(res_tv.returncode, 0, res_tv.stderr)
@@ -473,7 +470,6 @@ class PublicComplianceRegressionTests(unittest.TestCase):
             ("t." + "me/", "telegram_link"),
             ("unio" + "deck", "archived_uniodeck"),
             ("uni" + "su", "archived_unisu"),
-            ("MatePad Pro " + "12.2", "wrong_bky_w20n_model"),
         ]
         internal_build_re = re.compile(r"\b(?:b0000\d+|sp1\d|6\.0\.0\.130)\b", re.IGNORECASE)
 

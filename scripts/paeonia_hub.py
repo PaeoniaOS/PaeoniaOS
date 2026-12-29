@@ -573,7 +573,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_comp.add_argument("--json", action="store_true", help="Emit JSON output")
     p_comp.set_defaults(func=_cmd_list_components)
 
-    p_dev = sub.add_parser("list-devices", help="List confirmed active devices (10 SoCs / 14 devices)")
+    p_dev = sub.add_parser("list-devices", help="List confirmed active devices (9 SoCs / 13 devices)")
     p_dev.add_argument("--soc", help="Filter by SoC ID (e.g. xiaomi-xring-o1)")
     p_dev.add_argument(
         "--tier",

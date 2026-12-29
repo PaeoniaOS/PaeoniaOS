@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# PaeoniaOS Multi-SoC & Active Device Matrix (10 SoCs / 14 Confirmed Devices)
+# PaeoniaOS Multi-SoC & Active Device Matrix (9 SoCs / 13 Confirmed Devices)
 # Synchronized with PaeoniaOS/devices/PORTING-MATRIX.md
 
 schema_version = 1
 
 # ---------------------------------------------------------------------------
-# Active Silicon Platforms (10 Chipsets across 9 Silicon Teams)
+# Active Silicon Platforms (9 Chipsets across 9 Silicon Teams)
 # ---------------------------------------------------------------------------
 
 [[soc]]
@@ -25,18 +25,6 @@ id = "hisilicon-kirin9000c"
 vendor = "hisilicon"
 name = "HiSilicon Kirin 9000C (Charlotte)"
 name_zh = "海思麒麟 Kirin 9000C（Charlotte）"
-family = "hisilicon-charlotte"
-team = "PaeoniaOS-Devices/team-hisilicon-charlotte"
-bsp_repo = "PaeoniaOS-Devices/hisilicon-charlotte-bsp"
-bsp_visibility = "public"
-kernel_repo = "PaeoniaOS-Devices/hisilicon-charlotte-kernel"
-kernel_visibility = "public"
-
-[[soc]]
-id = "hisilicon-kirint90"
-vendor = "hisilicon"
-name = "HiSilicon Kirin T90 (Charlotte)"
-name_zh = "海思麒麟 Kirin T90（Charlotte）"
 family = "hisilicon-charlotte"
 team = "PaeoniaOS-Devices/team-hisilicon-charlotte"
 bsp_repo = "PaeoniaOS-Devices/hisilicon-charlotte-bsp"
@@ -133,7 +121,7 @@ kernel_repo = "PaeoniaOS-Devices/mediatek-mt5895-kernel"
 kernel_visibility = "private"
 
 # ---------------------------------------------------------------------------
-# Confirmed Active Devices (14 Devices, 2+2 Repository Layout)
+# Confirmed Active Devices (13 Devices, 2+2 Repository Layout)
 # ---------------------------------------------------------------------------
 
 [[device]]
@@ -231,30 +219,6 @@ firmware_repo = "PaeoniaOS-Devices/huawei-qingyun-l420x-firmware"
 firmware_visibility = "permanent-private"
 notes = "Stage 1 CPU/DRM live frames on unmodified stock desktop kernel; native OHOS desktop blocked at SA10; GPU/HVGR not started."
 notes_zh = "基于原厂桌面内核实现 Stage 1 CPU/DRM 实时帧输出；原生 OHOS 桌面当前受阻于 SA10；GPU/HVGR 尚未启动。"
-
-[[device]]
-id = "huawei/bky-w20n"
-vendor = "huawei"
-codename = "bky-w20n"
-model = "Huawei MatePad Air 2024 (Soft Light Edition)"
-model_zh = "华为 MatePad Air 2024 柔光版"
-form_factor = "tablet"
-soc = "hisilicon-kirint90"
-status_tier = "stage3"
-stage = "Stage 3 (Hardware Adaptation; 6.18.67-lts Fix 4-P2 + 5.10.43 #20 + Native SLG .130 V2.5 Enforcing=1)"
-stage_zh = "Stage 3（硬件适配；6.18.67-lts Fix 4-P2 + 5.10.43 #20 + 原生 SLG .130 V2.5 Enforcing=1）"
-team = "PaeoniaOS-Devices/team-hisilicon-charlotte"
-maintainers = ["ljlVink", "Hi-Jiajun"]
-bsp_repo = "PaeoniaOS-Devices/hisilicon-charlotte-bsp"
-bsp_visibility = "public"
-kernel_repo = "PaeoniaOS-Devices/hisilicon-charlotte-kernel"
-kernel_visibility = "public"
-overlay_repo = "PaeoniaOS-Devices/huawei-bky-w20n-overlay"
-overlay_visibility = "private"
-firmware_repo = "PaeoniaOS-Devices/huawei-bky-w20n-firmware"
-firmware_visibility = "permanent-private"
-notes = "Dual-track Stage 3: Linux 6.18.67-lts (Fix 4-P2, 144Hz/HVGR/touch/stylus/Wi-Fi BT/Audio DSP; sdd87 fail-closed NO-GO on tmpfs), Linux 5.10.43 #20 (H1-B2 TEEOS bridge; camera stage 2 0x1005 bit 17 pending), and native HarmonyOS 7.0 SLG .130 V2.5 (SELinux Enforcing=1, face unlock, OmniSU; 7 ThermalHdi getattr AVCs pending)."
-notes_zh = "双轨 Stage 3：Linux 6.18.67-lts（Fix 4-P2，144Hz/HVGR/触控主动笔/Wi-Fi BT/Audio DSP；sdd87 维持 fail-closed NO-GO 默认 tmpfs）、Linux 5.10.43 #20（H1-B2 TEEOS 桥接；相机阶段 2 0x1005 bit 17 待收口）与原生 HarmonyOS 7.0 SLG .130 V2.5（SELinux Enforcing=1、人脸解锁、OmniSU；7 条 ThermalHdi getattr AVC 待补）。"
 
 [[device]]
 id = "apple/snowcastle"

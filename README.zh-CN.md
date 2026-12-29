@@ -75,14 +75,13 @@ repo sync -j$(nproc)
   </picture>
 </p>
 
-## 硬件适配进展（10 芯片平台 / 14 机型）
+## 硬件适配进展（9 芯片平台 / 13 机型）
 
 机器可读清单维护在 [`manifests/devices.toml`](manifests/devices.toml)，全员矩阵见 [`PaeoniaOS/devices/PORTING-MATRIX.zh-CN.md`](https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.zh-CN.md)。`PaeoniaOS-Devices` 下的私有孵化仓向 `team-all-porters` 开放只读互看，经零二进制干净历史导出后再公开；`*-firmware` 仓库永久私有。
 
 | 机型 | 芯片平台 | 阶段 | 当前真机进展 | 维护者 |
 | :--- | :--- | :--- | :--- | :--- |
 | 小米 15S Pro（`xiaomi/dijun`） | `XRING O1` | Stage 3 | Linux 6.18 补丁栈与 12 套 HAL 已公开，真机验证 Day-0 `SELinux Enforcing=1`。 | `@Hi-Jiajun` |
-| 华为 MatePad Air 2024 柔光版（`huawei/bky-w20n`） | `Kirin T90` | Stage 3 | `6.18.67-lts` Fix 4-P2（`sdd87` `NO-GO`，`tmpfs`）+ `5.10.43 #20` H1-B2 TEEOS；原生 `SLG .130` V2.5 `Enforcing=1`。 | `@ljlVink`、`@Hi-Jiajun` |
 | 小米平板 7 Ultra（`xiaomi/jinghu`） | `XRING O1` | 私有孵化 | Slot-A 真机已验离电启动、`3200x2136@120Hz` 桌面、120Hz 触控与 `hdcd`。 | `@wfqefwqf`、`@ayyy7128`、`@Lw5959` |
 | 华为擎云 L420x（`huawei/qingyun-l420x`） | `Kirin 9000C` | Stage 1 | 原厂内核已输出 CPU/DRM 画面并通以太网 SSH，原生 OHOS 桌面受阻于 `SA10`。 | `@echx9` |
 | Apple iPhone 6s / 6s Plus（`apple/snowcastle`） | `Apple A9` | Stage 1-2 | 16 KiB 页主线 Linux 真机点亮 OHOS 桌面，并推进实验性 Mesa PowerVR Vulkan。 | `@NanoTurtle1145` |
