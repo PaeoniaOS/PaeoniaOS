@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -27,6 +28,56 @@ REPO_URL_RE = re.compile(
 )
 BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
 VALID_LAYOUTS = ("standard", "ohos-symlink")
+PRIVATE_ONLY_SUFFIXES = ("-firmware", "-dev", "-private", "-overlay")
+PRIVATE_ONLY_SLUGS = frozenset({"PaeoniaOS-Devices/qualcomm-common"})
+
+HOST_DEPS: tuple[tuple[str, bool, str], ...] = (
+    ("git", True, "Clone and update PaeoniaOS repositories"),
+    ("python3", True, "Run ./paeonia, builder, gki-sdk, and hygiene checks"),
+    ("make", False, "Build recovery, plugin, and kernel overlay targets"),
+    ("clang", False, "Compile C/C++ host sanitizers and recovery targets"),
+    ("dtc", False, "Compile DeviceTree (.dts/.dtbo) overlays"),
+    ("repo", False, "Optional Google repo multi-repository sync"),
+    ("mkfs.erofs", False, "Build read-only EROFS partition images"),
+    ("fastboot", False, "Flash inactive slots on unlocked test hardware"),
+    ("hdc", False, "OpenHarmony device shell and log capture"),
+)
+
+
+def is_private_repo_slug(slug: str, visibility: str) -> bool:
+    """Return True if a repository must be treated as private unless --include-private is set."""
+    if visibility != "public":
+        return True
+    if slug in PRIVATE_ONLY_SLUGS:
+        return True
+    return slug.endswith(PRIVATE_ONLY_SUFFIXES)
+
+
+def check_host_dependencies(
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> dict[str, Any]:
+    """Inspect required and optional host tools without mutating system state."""
+    items: list[dict[str, Any]] = []
+    missing_required: list[str] = []
+    for tool, required, purpose in HOST_DEPS:
+        resolved = which_fn(tool)
+        present = resolved is not None
+        if required and not present:
+            missing_required.append(tool)
+        items.append(
+            {
+                "tool": tool,
+                "required": required,
+                "present": present,
+                "path": resolved,
+                "purpose": purpose,
+            }
+        )
+    return {
+        "ok": len(missing_required) == 0,
+        "missing_required": missing_required,
+        "dependencies": items,
+    }
 
 
 class ValidationError(ValueError):
@@ -206,17 +257,22 @@ def build_init_plan(
         url = repo_slug_to_url(clean_slug)
         dest = resolve_safe_path(ws_root, rel_path)
         cmd = build_clone_command(url=url, dest=dest, branch=branch, depth=depth)
+        effective_visibility = (
+            visibility if not is_private_repo_slug(clean_slug, visibility) else (
+                visibility if visibility != "public" else "private"
+            )
+        )
         entry = {
             "role": role,
             "repo": clean_slug,
-            "visibility": visibility,
+            "visibility": effective_visibility,
             "branch": branch,
             "relative_path": rel_path,
             "destination": str(dest),
             "url": url,
             "command": cmd,
         }
-        if visibility != "public" and not include_private:
+        if is_private_repo_slug(clean_slug, visibility) and not include_private:
             skipped_private.append(entry)
             return
         checkouts.append(entry)
@@ -365,6 +421,28 @@ def execute_init_plan(
     return results
 
 
+def _cmd_check_deps(args: argparse.Namespace) -> int:
+    report = check_host_dependencies()
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    print("PaeoniaOS Host Dependency Check:")
+    print(f"{'TOOL':<14} {'LEVEL':<10} {'STATUS':<10} PATH / PURPOSE")
+    print("-" * 88)
+    for item in report["dependencies"]:
+        level = "required" if item["required"] else "optional"
+        status = "OK" if item["present"] else "MISSING"
+        detail = item["path"] if item["present"] else item["purpose"]
+        print(f"{item['tool']:<14} {level:<10} {status:<10} {detail}")
+    if not report["ok"]:
+        print(
+            f"Missing required dependencies: {', '.join(report['missing_required'])}",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
 def _cmd_list_components(args: argparse.Namespace) -> int:
     data = load_components(REPO_ROOT)
     components = data.get("component", [])
@@ -486,6 +564,10 @@ def build_parser() -> argparse.ArgumentParser:
         description="PaeoniaOS flagship hub CLI and multi-SoC workspace bootstrapper",
     )
     sub = parser.add_subparsers(dest="subcommand", required=True)
+
+    p_deps = sub.add_parser("check-deps", help="Verify required and optional host tools")
+    p_deps.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_deps.set_defaults(func=_cmd_check_deps)
 
     p_comp = sub.add_parser("list-components", help="List core and shared pool repositories")
     p_comp.add_argument("--json", action="store_true", help="Emit JSON output")

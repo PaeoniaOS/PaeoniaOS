@@ -37,11 +37,11 @@ flowchart TD
     Hub["PaeoniaOS/PaeoniaOS (Manifests & ./paeonia CLI)"]
     Core["PaeoniaOS/core (5 Runtime Modules)"]
     Tools["PaeoniaOS/builder + gki-sdk + recovery"]
-    KPool["PaeoniaOS/ohos-kernel-drivers (GPL-2.0-only)"]
-    GPool["PaeoniaOS/mesa-ohos (MIT)"]
-    QPool["PaeoniaOS-Devices/qualcomm-common (Apache-2.0)"]
-    SoC["PaeoniaOS-Devices/<vendor>-<soc>-{bsp,kernel}"]
-    Board["PaeoniaOS-Devices/<brand>-<codename>-{overlay,firmware}"]
+    KPool["PaeoniaOS/ohos-kernel-drivers (RFC Scaffold)"]
+    GPool["PaeoniaOS/mesa-ohos (RFC Scaffold)"]
+    QPool["PaeoniaOS-Devices/qualcomm-common (Private)"]
+    SoC["PaeoniaOS-Devices/vendor-soc-bsp & kernel"]
+    Board["PaeoniaOS-Devices/brand-codename-overlay & firmware"]
 
     Hub --> Core
     Hub --> Tools
@@ -55,11 +55,11 @@ flowchart TD
     SoC --> Board
 ```
 
-| Pool | License & Visibility | Contents |
+| Pool | License & Status | Scope |
 | :--- | :--- | :--- |
-| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only` (Public) | `accesstokenid/`, `ashmem/`, `ion-compat/`, and Kconfig fragments for Linux `5.10`, `6.6`, `6.12`, `6.18`, mainline |
-| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT` (Public) | `wsi-ohos/`, Vulkan ICD templates (`icd/`), and recipes for `Turnip`, `Freedreno FD5xx`, `PowerVR pvr + Zink`, `PanVK`, `Venus` |
-| [`PaeoniaOS-Devices/qualcomm-common`](https://github.com/PaeoniaOS-Devices/qualcomm-common) | `Apache-2.0` (Private Incubation) | Shared Qualcomm userland (`qrtr-glink/`, `audio-spf/`, `fastrpc/`, `wcn-connectivity/`) used by `SM8850`, `SM8550`, `SM8250`, `SDM660` |
+| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only` (Public, RFC Scaffold) | Planned layout for `accesstokenid/`, `ashmem/`, `ion-compat/`, and LTS Kconfig fragments (no source code yet) |
+| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT` (Public, RFC Scaffold) | Planned layout for `wsi-ohos/`, `icd/`, and `Turnip`/`Freedreno`/`PowerVR`/`PanVK`/`Venus` recipes (no source code yet) |
+| `PaeoniaOS-Devices/qualcomm-common` | `Apache-2.0` (Private Incubation) | Shared Qualcomm userland (`qrtr-glink/`, `audio-spf/`, `fastrpc/`, `wcn-connectivity/`) for `SM8850`/`SM8550`/`SM8250`/`SDM660` |
 
 ## `2+2` Device Split & Visibility Fuse
 

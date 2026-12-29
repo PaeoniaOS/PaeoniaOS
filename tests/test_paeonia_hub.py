@@ -165,6 +165,13 @@ class ManifestIntegrityTests(unittest.TestCase):
         self.assertNotIn("MatePad Pro 12.2", bky["model"])
         self.assertNotIn("MatePad Pro 12.2", bky["model_zh"])
 
+        elish = paeonia_hub.find_device(data, "xiaomi/elish")
+        self.assertEqual(elish["soc"], "qualcomm-sm8250")
+        self.assertEqual(elish["bsp_repo"], "PaeoniaOS-Devices/qualcomm-sm8250-bsp")
+        self.assertEqual(elish["kernel_repo"], "PaeoniaOS-Devices/qualcomm-sm8250-kernel")
+        self.assertNotIn("sm8250-ac", elish["bsp_repo"])
+        self.assertNotIn("sm8250-ac", elish["kernel_repo"])
+
     def test_default_xml_valid_and_public_only(self) -> None:
         xml_path = REPO_ROOT / "manifests" / "default.xml"
         tree = ET.parse(xml_path)
@@ -306,6 +313,37 @@ class CliAndSecurityTests(unittest.TestCase):
             tv_checked = {i["repo"] for i in plan_tv_all["checkouts"]}
             self.assertIn("PaeoniaOS-Devices/mediatek-mt5895-kernel", tv_checked)
             self.assertIn("PaeoniaOS-Devices/xiaomi-tschick-overlay", tv_checked)
+
+    def test_all_devices_default_init_never_clones_private_repos(self) -> None:
+        data = paeonia_hub.load_devices(REPO_ROOT)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for dev in data["device"]:
+                plan = paeonia_hub.build_init_plan(
+                    REPO_ROOT, dev["id"], Path(tmpdir), include_private=False
+                )
+                for item in plan["checkouts"]:
+                    self.assertEqual(
+                        item["visibility"],
+                        "public",
+                        f"Default init leaked private repo {item['repo']} for {dev['id']}",
+                    )
+                    self.assertFalse(
+                        paeonia_hub.is_private_repo_slug(item["repo"], item["visibility"]),
+                        f"Default init leaked private-only slug {item['repo']} for {dev['id']}",
+                    )
+
+    def test_check_deps_cli_and_missing_required(self) -> None:
+        res_deps = self._run_cli("check-deps", "--json")
+        self.assertEqual(res_deps.returncode, 0, res_deps.stderr)
+        payload = json.loads(res_deps.stdout)
+        self.assertTrue(payload["ok"])
+        tools = {item["tool"]: item for item in payload["dependencies"]}
+        self.assertTrue(tools["git"]["present"])
+        self.assertTrue(tools["python3"]["present"])
+
+        missing = paeonia_hub.check_host_dependencies(which_fn=lambda _: None)
+        self.assertFalse(missing["ok"])
+        self.assertEqual(set(missing["missing_required"]), {"git", "python3"})
 
     def test_execute_init_plan_with_mock_runner(self) -> None:
         calls: list[list[str]] = []
