@@ -40,6 +40,7 @@ EXPECTED_SOC_IDS = {
     "qualcomm-sm8250",
     "qualcomm-sdm660",
     "mediatek-mt6855",
+    "mediatek-mt5895",
     "apple-a9",
 }
 
@@ -57,6 +58,7 @@ EXPECTED_DEVICE_IDS = {
     "xiaomi/elish",
     "oppo/r11s",
     "motorola/cancunf",
+    "xiaomi/tschick",
 }
 
 
@@ -101,13 +103,13 @@ class ManifestIntegrityTests(unittest.TestCase):
 
         socs = data.get("soc", [])
         soc_ids = [s["id"] for s in socs]
-        self.assertEqual(len(soc_ids), 9)
+        self.assertEqual(len(soc_ids), 10)
         self.assertEqual(len(soc_ids), len(set(soc_ids)))
         self.assertEqual(set(soc_ids), EXPECTED_SOC_IDS)
 
         devices = data.get("device", [])
         dev_ids = [d["id"] for d in devices]
-        self.assertEqual(len(dev_ids), 13)
+        self.assertEqual(len(dev_ids), 14)
         self.assertEqual(len(dev_ids), len(set(dev_ids)))
         self.assertEqual(set(dev_ids), EXPECTED_DEVICE_IDS)
 
@@ -141,7 +143,7 @@ class ManifestIntegrityTests(unittest.TestCase):
             paeonia_hub.validate_device_id(dev["id"])
             self.assertEqual(dev["id"], f"{dev['vendor']}/{dev['codename']}")
             self.assertIn(dev["soc"], EXPECTED_SOC_IDS)
-            self.assertIn(dev["form_factor"], {"phone", "tablet", "laptop", "sbc"})
+            self.assertIn(dev["form_factor"], {"phone", "tablet", "laptop", "sbc", "tv"})
             self.assertIn(dev["status_tier"], {"stage3", "stage1-2", "incubating"})
             self.assertTrue(dev["team"].startswith("PaeoniaOS-Devices/team-"))
 
@@ -223,13 +225,19 @@ class CliAndSecurityTests(unittest.TestCase):
         res_dev = self._run_cli("list-devices", "--json")
         self.assertEqual(res_dev.returncode, 0, res_dev.stderr)
         dev_payload = json.loads(res_dev.stdout)
-        self.assertEqual(len(dev_payload["socs"]), 9)
-        self.assertEqual(len(dev_payload["devices"]), 13)
+        self.assertEqual(len(dev_payload["socs"]), 10)
+        self.assertEqual(len(dev_payload["devices"]), 14)
 
         res_show = self._run_cli("show", "huawei/bky-w20n")
         self.assertEqual(res_show.returncode, 0, res_show.stderr)
         self.assertIn("Huawei MatePad Air 2024 (Soft Light Edition)", res_show.stdout)
         self.assertIn("华为 MatePad Air 2024 柔光版", res_show.stdout)
+
+        res_tv = self._run_cli("show", "xiaomi/tschick")
+        self.assertEqual(res_tv.returncode, 0, res_tv.stderr)
+        self.assertIn("Xiaomi Mi TV Master 77 OLED (L77M7-Z1)", res_tv.stdout)
+        self.assertIn("PaeoniaOS-Devices/mediatek-mt5895-bsp", res_tv.stdout)
+        self.assertIn("PaeoniaOS-Devices/xiaomi-tschick-firmware", res_tv.stdout)
 
         with tempfile.TemporaryDirectory() as tmpdir:
             res_init = self._run_cli(
@@ -277,6 +285,27 @@ class CliAndSecurityTests(unittest.TestCase):
             self.assertEqual(plan_all["skipped_private"], [])
             checked_repos = {i["repo"] for i in plan_all["checkouts"]}
             self.assertIn("PaeoniaOS-Devices/qualcomm-common", checked_repos)
+
+            plan_tv_pub = paeonia_hub.build_init_plan(
+                REPO_ROOT, "xiaomi/tschick", Path(tmpdir), include_private=False
+            )
+            tv_skipped = {i["repo"] for i in plan_tv_pub["skipped_private"]}
+            self.assertEqual(
+                tv_skipped,
+                {
+                    "PaeoniaOS-Devices/mediatek-mt5895-bsp",
+                    "PaeoniaOS-Devices/mediatek-mt5895-kernel",
+                    "PaeoniaOS-Devices/xiaomi-tschick-overlay",
+                    "PaeoniaOS-Devices/xiaomi-tschick-firmware",
+                },
+            )
+            plan_tv_all = paeonia_hub.build_init_plan(
+                REPO_ROOT, "xiaomi/tschick", Path(tmpdir), include_private=True
+            )
+            self.assertEqual(plan_tv_all["skipped_private"], [])
+            tv_checked = {i["repo"] for i in plan_tv_all["checkouts"]}
+            self.assertIn("PaeoniaOS-Devices/mediatek-mt5895-kernel", tv_checked)
+            self.assertIn("PaeoniaOS-Devices/xiaomi-tschick-overlay", tv_checked)
 
     def test_execute_init_plan_with_mock_runner(self) -> None:
         calls: list[list[str]] = []

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# PaeoniaOS Multi-SoC & Active Device Matrix (9 SoCs / 13 Confirmed Devices)
+# PaeoniaOS Multi-SoC & Active Device Matrix (10 SoCs / 14 Confirmed Devices)
 # Synchronized with PaeoniaOS/devices/PORTING-MATRIX.md
 
 schema_version = 1
 
 # ---------------------------------------------------------------------------
-# Active Silicon Platforms (9 Chipsets across 8 Silicon Teams)
+# Active Silicon Platforms (10 Chipsets across 9 Silicon Teams)
 # ---------------------------------------------------------------------------
 
 [[soc]]
@@ -120,8 +120,20 @@ bsp_visibility = "private"
 kernel_repo = "PaeoniaOS-Devices/apple-a9-kernel"
 kernel_visibility = "private"
 
+[[soc]]
+id = "mediatek-mt5895"
+vendor = "mediatek"
+name = "MediaTek MT5895 (Mali-G52 Bifrost v7)"
+name_zh = "联发科 MT5895（Mali-G52 Bifrost v7）"
+family = "mediatek-mt5895"
+team = "PaeoniaOS-Devices/team-mediatek-mt5895"
+bsp_repo = "PaeoniaOS-Devices/mediatek-mt5895-bsp"
+bsp_visibility = "private"
+kernel_repo = "PaeoniaOS-Devices/mediatek-mt5895-kernel"
+kernel_visibility = "private"
+
 # ---------------------------------------------------------------------------
-# Confirmed Active Devices (13 Devices, 2+2 Repository Layout)
+# Confirmed Active Devices (14 Devices, 2+2 Repository Layout)
 # ---------------------------------------------------------------------------
 
 [[device]]
@@ -441,3 +453,27 @@ firmware_repo = "PaeoniaOS-Devices/motorola-cancunf-firmware"
 firmware_visibility = "permanent-private"
 notes = "MT6855 silicon team workspace provisioned; private incubation."
 notes_zh = "MT6855 芯片组工作区已就绪，处于私有孵化阶段。"
+
+[[device]]
+id = "xiaomi/tschick"
+vendor = "xiaomi"
+codename = "tschick"
+model = "Xiaomi Mi TV Master 77 OLED (L77M7-Z1)"
+model_zh = "小米电视大师 77 英寸 OLED（L77M7-Z1）"
+form_factor = "tv"
+soc = "mediatek-mt5895"
+status_tier = "incubating"
+stage = "Stage 0 (Incubating; Linux 6.18 LTS + Mainline drm/panfrost + Mesa PanVK / ANGLE-on-PanVK)"
+stage_zh = "Stage 0（私有孵化起步；Linux 6.18 LTS + 主线 drm/panfrost + Mesa PanVK / ANGLE-on-PanVK）"
+team = "PaeoniaOS-Devices/team-mediatek-mt5895"
+maintainers = ["Hi-Jiajun"]
+bsp_repo = "PaeoniaOS-Devices/mediatek-mt5895-bsp"
+bsp_visibility = "private"
+kernel_repo = "PaeoniaOS-Devices/mediatek-mt5895-kernel"
+kernel_visibility = "private"
+overlay_repo = "PaeoniaOS-Devices/xiaomi-tschick-overlay"
+overlay_visibility = "private"
+firmware_repo = "PaeoniaOS-Devices/xiaomi-tschick-firmware"
+firmware_visibility = "permanent-private"
+notes = "TV form-factor Stage 0 incubation targeting HarmonyOS 7.0 / OpenHarmony over Linux 6.18 LTS, mainline drm/panfrost, and Mesa PanVK / ANGLE-on-PanVK."
+notes_zh = "TV 形态 Stage 0 私有孵化起步，面向 HarmonyOS 7.0 / OpenHarmony，采用 Linux 6.18 LTS、主线 drm/panfrost 与 Mesa PanVK / ANGLE-on-PanVK 路线。"

@@ -72,7 +72,7 @@ repo sync -j$(nproc)
   </picture>
 </p>
 
-## Hardware Bring-Up Status (9 SoCs / 13 Devices)
+## Hardware Bring-Up Status (10 SoCs / 14 Devices)
 
 Tracked in [`manifests/devices.toml`](manifests/devices.toml) and [`PaeoniaOS/devices/PORTING-MATRIX.md`](https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.md). Private incubation repos grant read-only `triage` to `team-all-porters` and move public only after a zero-binary clean-history export; `*-firmware` repos stay permanently private.
 
@@ -85,7 +85,7 @@ Tracked in [`manifests/devices.toml`](manifests/devices.toml) and [`PaeoniaOS/de
 | OPPO R11s (`oppo/r11s`) | `SDM660` | Incubating | Mainline Linux and `edk2-msm` UEFI ready; Mesa Freedreno `FD5xx` bring-up in progress. | `@NanoTurtle1145` |
 
 <details>
-<summary>View all 8 additional incubating 2+2 devices</summary>
+<summary>View all 9 additional incubating 2+2 devices</summary>
 
 | Device | SoC | Shared Pool / Public Base | Maintainers |
 | :--- | :--- | :--- | :--- |
@@ -97,6 +97,7 @@ Tracked in [`manifests/devices.toml`](manifests/devices.toml) and [`PaeoniaOS/de
 | Huawei MatePad 11 (`huawei/dby-w09`) | `SM8250` | Private `qualcomm-common` | `@UBC2008` |
 | Xiaomi Pad 5 Pro (`xiaomi/elish`) | `SM8250-AC` | Private `qualcomm-common` | `@Lw5959` |
 | Motorola Moto G54 5G (`motorola/cancunf`) | `MT6855` | Private `mediatek-mt6855-{bsp,kernel}` | `@Cookie222333` |
+| Xiaomi Mi TV Master 77 OLED (`xiaomi/tschick`, `L77M7-Z1`) | `MT5895` | Private `mediatek-mt5895-{bsp,kernel}` (TV, Stage 0, Linux 6.18 LTS / PanVK) | `@Hi-Jiajun` |
 
 </details>
 
