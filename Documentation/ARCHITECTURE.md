@@ -1,45 +1,36 @@
 **English** | [简体中文](ARCHITECTURE.zh-CN.md)
 
-# PaeoniaOS Architecture & Multi-SoC Decoupling
+# PaeoniaOS Architecture
 
-PaeoniaOS is an open-source hardware adaptation and porting ecosystem for running **HarmonyOS & OpenHarmony** on non-native ARM64 and x86_64 devices. It is **not a standalone operating system or OS distribution**. This document defines the dual-route model, the 5 cross-silicon runtime modules, the shared kernel and Mesa reuse pools, and the `2+2` silicon/device repository boundary.
+PaeoniaOS provides open-source hardware adaptation and kernel/recovery tooling for running **HarmonyOS & OpenHarmony** on non-native ARM64 and x86_64 devices. It is not a standalone OS distribution.
 
----
+## Dual-Route Model
 
-## 1. Dual-Route Model ("One Base, Two Tops")
+One shared southbound layer (`southbound-oss`) supports two build routes while keeping proprietary blobs at 0 bytes across every public repository:
 
-Shared southbound infrastructure (`southbound-oss`) serves two strictly compliant top-layer build routes while keeping proprietary blobs at **0 bytes** in every public repository:
-
-| Dimension | Route A: Pure Open-Source `ohos-oss` | Route B: Local BYOF Synthesis (`hmos-donor`) |
+| Area | Route A (`ohos-oss`) | Route B (`hmos-donor` / BYOF) |
 | :--- | :--- | :--- |
-| **Base System** | Upstream open-source `OpenHarmony` (`Apache-2.0`) | Read-only partitions from the device owner's own unlocked hardware (**Bring Your Own Firmware**), combined locally via `PaeoniaOS/builder` |
-| **Graphics Stack** | Open-source `Mesa 3D` (`Turnip`, `Freedreno`, `PowerVR`, `PanVK`, `Venus`) or DRM/KMS software fallback | Hardware GPU via open-source driver or in-process `hybris-bridge` against local vendor userland |
-| **Redistribution Boundary** | 100% open-source build from public trees | Zero proprietary firmware hosted; only open-source tooling and declarative `device.yaml` specs are published |
-| **Primary Engineering Goal** | Day-1 bring-up, mainline/GKI kernel verification, open Mesa graphics, long-term open stack | Full hardware enablement with minimal invasiveness (`bind-mount` preferred over repacking `system.img`) |
+| System source | Upstream `OpenHarmony` (`Apache-2.0`) | Read-only partitions pulled locally from the owner's unlocked device, assembled via `PaeoniaOS/builder` |
+| Graphics | `Mesa 3D` (`Turnip`, `Freedreno`, `PowerVR`, `PanVK`, `Venus`) or DRM/KMS software path | Open GPU driver or in-process `hybris-bridge` against local vendor userland |
+| Distribution | Built directly from public open-source trees | Zero vendor firmware hosted; only open tooling and `device.yaml` specs are published |
+| Primary use | Day-1 bring-up, mainline/GKI kernel work, open Mesa graphics | Hardware enablement with minimal invasiveness (`bind-mount` over repacking `system.img`) |
 
-### Objective `>= 2/3` Strategic Pivot Criteria toward Pure-OSS `ohos-oss`
+Primary effort shifts to Route A (`ohos-oss`) once at least 2 of 3 conditions hold:
+1. Open compatibility layers cover mainstream daily apps reliably.
+2. Open `window_scene_board` and core system apps are maintainable by the community.
+3. Local BYOF becomes unviable upstream, or the pure-OSS stack matches daily-driver usability.
 
-Major community investment pivots primarily to Route A (`ohos-oss`) once **at least 2 of 3 objective criteria** hold simultaneously:
+## Core Runtime (`PaeoniaOS/core`)
 
-1. Open-source compatibility layers stably cover mainstream daily-driver applications.
-2. Open-source `window_scene_board` and system application suites achieve community-sustainable maintainability.
-3. Local BYOF synthesis becomes unsustainable due to upstream constraints, or the pure open-source stack reaches consumer-grade parity.
+Shared runtime code lives in [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) (`Apache-2.0`) so SoC repos do not duplicate it:
 
----
+- `early-bringup`: pre-init `stage1-init`, persistent `misc` ring-buffer / UART / ConfigFS `USB ACM` first-second logging, `usb-udc-guard`, and rollback hooks.
+- `sidecar-runtime`: standalone C11 daemon for property shims, mount orchestration, and audio/sensor/Bluetooth helpers under seccomp and cgroup isolation.
+- `hybris-bridge`: in-process Bionic loader and GPU router (`TPIDR_EL0` TLS switch, WSI bridge, lazy symbol binding), kept separate from southbound interfaces.
+- `device-parts`: hardware-agnostic components, including the native bootanimation player and capability-driven `control-center` reading `capabilities.json`.
+- `android-container`: container viewport boundary (`XComponent` or DRM/Wayland handoff, `FUSE_PASSTHROUGH`, `cgroup.freeze`) allowing future pure-OSS container backends without changing `southbound-oss`.
 
-## 2. Five Cross-Silicon Core Runtime Modules (`PaeoniaOS/core`)
-
-To guarantee that silicon teams never copy-paste core infrastructure, generic runtime modules live exclusively in [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) (`Apache-2.0`):
-
-1. **`early-bringup`**: Pre-init `stage1-init`, persistent `misc` ring-buffer / UART / ConfigFS `USB ACM` first-second logging, `usb-udc-guard`, and reliable rollback hooks.
-2. **`sidecar-runtime`**: Isolated C11 sidecar daemon hosting property area shims, mount orchestration, audio/sensor/Bluetooth helpers, and strict seccomp/cgroup boundaries.
-3. **`hybris-bridge`**: In-process Bionic loader and GPU routing layer (`TPIDR_EL0` safe TLS switching, WSI bridge, lazy symbol binding) cleanly separated from southbound interfaces.
-4. **`device-parts`**: Hardware-agnostic userland components including the native bootanimation player and capability-driven `control-center` consuming `capabilities.json`.
-5. **`android-container`**: Low-overhead container runtime boundary (`XComponent` or DRM/Wayland viewport handoff, `FUSE_PASSTHROUGH`, `cgroup.freeze`) engineered so future pure-OSS container backends plug in without modifying `southbound-oss`.
-
----
-
-## 3. Cross-Silicon Shared Reuse Pools
+## Shared Driver Pools
 
 ```mermaid
 flowchart TD
@@ -64,27 +55,24 @@ flowchart TD
     SoC --> Board
 ```
 
-| Reuse Pool | License & Visibility | Shared Scope |
+| Pool | License & Visibility | Contents |
 | :--- | :--- | :--- |
-| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only` (Public) | Cross-silicon OpenHarmony kernel drivers (`accesstokenid/`, `ashmem/`, `ion-compat/`) and multi-LTS Kconfig fragments (`5.10`, `6.6`, `6.12`, `6.18`, mainline) |
-| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT` (Public) | OpenHarmony WSI (`wsi-ohos/`), Vulkan ICD templates (`icd/`), and GPU driver recipes (`Turnip`, `Freedreno FD5xx`, `PowerVR pvr + Zink`, `PanVK`, `Venus`) |
-| [`PaeoniaOS-Devices/qualcomm-common`](https://github.com/PaeoniaOS-Devices/qualcomm-common) | `Apache-2.0` (Private Incubation) | Cross-generation Qualcomm userspace adaptation (`qrtr-glink/`, `audio-spf/`, `fastrpc/`, `wcn-connectivity/`) shared by `SM8850`, `SM8550`, `SM8250`, and `SDM660` teams |
+| [`PaeoniaOS/ohos-kernel-drivers`](https://github.com/PaeoniaOS/ohos-kernel-drivers) | `GPL-2.0-only` (Public) | `accesstokenid/`, `ashmem/`, `ion-compat/`, and Kconfig fragments for Linux `5.10`, `6.6`, `6.12`, `6.18`, mainline |
+| [`PaeoniaOS/mesa-ohos`](https://github.com/PaeoniaOS/mesa-ohos) | `MIT` (Public) | `wsi-ohos/`, Vulkan ICD templates (`icd/`), and recipes for `Turnip`, `Freedreno FD5xx`, `PowerVR pvr + Zink`, `PanVK`, `Venus` |
+| [`PaeoniaOS-Devices/qualcomm-common`](https://github.com/PaeoniaOS-Devices/qualcomm-common) | `Apache-2.0` (Private Incubation) | Shared Qualcomm userland (`qrtr-glink/`, `audio-spf/`, `fastrpc/`, `wcn-connectivity/`) used by `SM8850`, `SM8550`, `SM8250`, `SDM660` |
 
----
+## `2+2` Device Split & Visibility Fuse
 
-## 4. `2+2` Silicon/Device Decoupling & Visibility Fuse
+Each device under [`PaeoniaOS-Devices`](https://github.com/PaeoniaOS-Devices) maps to four repos so SoC code and board overrides stay separate:
 
-Every active device under [`PaeoniaOS-Devices`](https://github.com/PaeoniaOS-Devices) maps to four repositories with strict license and visibility boundaries:
-
-| Repository Pattern | License | Visibility Lifecycle | Responsibility |
+| Repo Pattern | License | Visibility | Contents |
 | :--- | :--- | :--- | :--- |
-| `<vendor>-<soc>-bsp` | `Apache-2.0` | Private incubation -> Public export at Stage 3+ | Shared SoC HALs, VDI/HDI bridges, recovery bindings, and `profiles/<vendor>/<codename>/` |
-| `<vendor>-<soc>-kernel` | `GPL-2.0-only` | Private incubation -> Public export at Stage 3+ | Pure-text kernel patch stacks, `.dts`/`.dtsi` DeviceTrees, defconfigs, and out-of-tree `.c` modules |
-| `<brand>-<codename>-overlay` | `Apache-2.0` | Private incubation -> Public export at Stage 3+ | Per-device board overrides, display/touch/audio tuning, and board-specific `BUILD.gn` / `common/` hooks |
-| `<brand>-<codename>-firmware` | None (No OSS redistribution) | **Permanent Private** (never flipped public) | Local BYOF firmware extraction manifests (`SHA256SUMS.example`), calibration slot maps, and private staging |
+| `<vendor>-<soc>-bsp` | `Apache-2.0` | Private incubation -> Public at Stage 3+ | Shared SoC HALs, VDI/HDI bridges, recovery glue, `profiles/<vendor>/<codename>/` |
+| `<vendor>-<soc>-kernel` | `GPL-2.0-only` | Private incubation -> Public at Stage 3+ | Text kernel patches, `.dts`/`.dtsi`, defconfigs, out-of-tree `.c` modules |
+| `<brand>-<codename>-overlay` | `Apache-2.0` | Private incubation -> Public at Stage 3+ | Board overrides, display/touch/audio tuning, `BUILD.gn` / `common/` hooks |
+| `<brand>-<codename>-firmware` | None (no redistribution) | Permanent Private | Local BYOF checklists (`SHA256SUMS.example`), calibration maps, private staging |
 
-### Automated Visibility & Compliance Fuse
-
-1. **Private-Only Suffix Hard Lock**: `PaeoniaOS/.github/.github/workflows/reusable-hygiene-gate.yml@main` fails fast (`exit 1`) if any **Public** repository ends with `-firmware`, `-dev`, or `-private`, or runs with `incubation_mode: true`.
-2. **Transparent Cross-Team Readability**: All private repositories in `PaeoniaOS-Devices` grant read-only `triage` to `@PaeoniaOS-Devices/team-all-porters`, while write (`maintain`) permissions stay isolated per silicon team.
-3. **Clean-History Public Graduation**: A repository that ever contained draft binary artifacts during private incubation is never flipped public directly; only a zero-binary clean-history snapshot passing strict public CI is exported.
+Visibility and history rules enforced by CI:
+- `PaeoniaOS/.github/.github/workflows/reusable-hygiene-gate.yml@main` fails (`exit 1`) if a public repo ends in `-firmware`, `-dev`, or `-private`, or sets `incubation_mode: true`.
+- Private repos in `PaeoniaOS-Devices` grant read-only `triage` to `@PaeoniaOS-Devices/team-all-porters`; `maintain` write access stays scoped to each silicon team.
+- Any private repo that held draft binaries during bring-up is never flipped public in place; graduation exports a clean zero-binary Git history that passes public CI.
