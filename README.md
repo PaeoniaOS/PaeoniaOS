@@ -79,18 +79,18 @@ Tracked in [`manifests/devices.toml`](manifests/devices.toml) and [`PaeoniaOS/de
 | Device | SoC | Stage | Hardware Summary | Maintainers |
 | :--- | :--- | :--- | :--- | :--- |
 | Xiaomi 15S Pro (`xiaomi/dijun`) | `XRING O1` | Stage 3 | Linux 6.18 patch stack, 12 public HALs, and Day-0 `SELinux Enforcing=1` verified. | `@Hi-Jiajun` |
+| Huawei MatePad Air 2024 (Soft Light Edition) (`huawei/bky-w20n`) | `Kirin T90` | Stage 3 | `6.18.67-lts` Fix 4-P2 (`sdd87` `NO-GO`, `tmpfs`) + `5.10.43 #20` H1-B2 TEEOS; native `SLG .130` V2.5 `Enforcing=1`. | `@ljlVink`, `@Hi-Jiajun` |
 | Xiaomi Pad 7 Ultra (`xiaomi/jinghu`) | `XRING O1` | Incubating | Slot-A standalone boot, `3200x2136@120Hz` desktop, 120Hz touch, and `hdcd` verified. | `@wfqefwqf`, `@ayyy7128`, `@Lw5959` |
 | Huawei Qingyun L420x (`huawei/qingyun-l420x`) | `Kirin 9000C` | Stage 1 | Stock kernel boots with CPU/DRM live frames and Ethernet SSH; desktop blocked at `SA10`. | `@echx9` |
 | Apple iPhone 6s / 6s Plus (`apple/snowcastle`) | `Apple A9` | Stage 1-2 | 16 KiB-page mainline Linux boots OHOS desktop with experimental Mesa PowerVR Vulkan. | `@NanoTurtle1145` |
 | OPPO R11s (`oppo/r11s`) | `SDM660` | Incubating | Mainline Linux and `edk2-msm` UEFI ready; Mesa Freedreno `FD5xx` bring-up in progress. | `@NanoTurtle1145` |
 
 <details>
-<summary>View all 9 additional incubating 2+2 devices</summary>
+<summary>View all 8 additional incubating 2+2 devices</summary>
 
 | Device | SoC | Shared Pool / Public Base | Maintainers |
 | :--- | :--- | :--- | :--- |
 | Xiaomi Pad 7S Pro 12.5 (`xiaomi/violin`) | `XRING O1` | Public `xiaomi-xring-o1-{bsp,kernel}` | `@ChaYeWuu` |
-| Huawei MatePad Air 2024 (Soft Light Edition) (`huawei/bky-w20n`) | `Kirin T90` | Public `hisilicon-charlotte-{bsp,kernel}` | `@ljlVink`, `@Hi-Jiajun` |
 | OnePlus Pad 3 Pro (`oneplus/opd2513`) | `SM8850` | Private `qualcomm-common` | `@ljlVink` |
 | Honor WIN (`honor/aap-an00`) | `SM8850` | Private `qualcomm-common` | `@Moss37` |
 | Xiaomi Pad 6S Pro 12.4 (`xiaomi/sheng`) | `SM8550` | Private `qualcomm-common` | `@Mark8924` |
