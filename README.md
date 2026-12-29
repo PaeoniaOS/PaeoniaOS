@@ -58,6 +58,8 @@ repo sync -j$(nproc)
 
 </details>
 
+> **CI Scope**: Public CI runs org hygiene/DCO 1.1, `tests/test_paeonia_hub.py`, and offline `--dry-run` `./paeonia` smoke checks. It does **not** run live `--execute` clones, access private repos, or compile sub-repositories.
+
 ## Hardware Status (9 SoCs / 13 Devices)
 
 Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`PORTING-MATRIX.md`][matrix].

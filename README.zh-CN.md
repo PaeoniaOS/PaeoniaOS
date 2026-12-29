@@ -58,6 +58,8 @@ repo sync -j$(nproc)
 
 </details>
 
+> **CI 校验边界**：公开 CI 运行组织卫生/DCO 1.1、`tests/test_paeonia_hub.py` 与离线 `--dry-run` `./paeonia` 冒烟；**不**执行联网 `--execute` 克隆、私有仓拉取或子仓库编译。
+
 ## 硬件适配进展（9 芯片平台 / 13 机型）
 
 单一事实源：[`manifests/devices.toml`](manifests/devices.toml) 与 [`PORTING-MATRIX.zh-CN.md`][matrix]。

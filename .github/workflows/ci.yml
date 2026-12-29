@@ -1,3 +1,5 @@
+# CI Scope — Verifies: reusable org hygiene & DCO 1.1 gate, TOML/XML manifest & CLI unit tests (tests/test_paeonia_hub.py), and offline --dry-run ./paeonia smoke commands.
+# CI Scope — Does NOT verify: live --execute git clones over network, private repo access (--include-private), or building synced sub-repositories.
 name: PaeoniaOS Flagship Hub CI & Hygiene Gate
 
 on:
