@@ -35,6 +35,7 @@ EXPECTED_SOC_IDS = {
     "xiaomi-xring-o1",
     "hisilicon-kirin9000c",
     "qualcomm-sm8850",
+    "qualcomm-sm8750",
     "qualcomm-sm8550",
     "qualcomm-sm8250",
     "qualcomm-sdm660",
@@ -51,6 +52,7 @@ EXPECTED_DEVICE_IDS = {
     "apple/snowcastle",
     "oneplus/opd2513",
     "honor/aap-an00",
+    "xiaomi/dada",
     "xiaomi/sheng",
     "huawei/dby-w09",
     "xiaomi/elish",
@@ -101,13 +103,13 @@ class ManifestIntegrityTests(unittest.TestCase):
 
         socs = data.get("soc", [])
         soc_ids = [s["id"] for s in socs]
-        self.assertEqual(len(soc_ids), 9)
+        self.assertEqual(len(soc_ids), 10)
         self.assertEqual(len(soc_ids), len(set(soc_ids)))
         self.assertEqual(set(soc_ids), EXPECTED_SOC_IDS)
 
         devices = data.get("device", [])
         dev_ids = [d["id"] for d in devices]
-        self.assertEqual(len(dev_ids), 13)
+        self.assertEqual(len(dev_ids), 14)
         self.assertEqual(len(dev_ids), len(set(dev_ids)))
         self.assertEqual(set(dev_ids), EXPECTED_DEVICE_IDS)
 
@@ -229,8 +231,15 @@ class CliAndSecurityTests(unittest.TestCase):
         res_dev = self._run_cli("list-devices", "--json")
         self.assertEqual(res_dev.returncode, 0, res_dev.stderr)
         dev_payload = json.loads(res_dev.stdout)
-        self.assertEqual(len(dev_payload["socs"]), 9)
-        self.assertEqual(len(dev_payload["devices"]), 13)
+        self.assertEqual(len(dev_payload["socs"]), 10)
+        self.assertEqual(len(dev_payload["devices"]), 14)
+
+        res_dada = self._run_cli("show", "xiaomi/dada")
+        self.assertEqual(res_dada.returncode, 0, res_dada.stderr)
+        self.assertIn("Xiaomi 15", res_dada.stdout)
+        self.assertIn("PaeoniaOS-Devices/qualcomm-sm8750-bsp", res_dada.stdout)
+        self.assertIn("PaeoniaOS-Devices/qualcomm-common", res_dada.stdout)
+        self.assertIn("PaeoniaOS-Devices/xiaomi-dada-firmware", res_dada.stdout)
 
         res_show = self._run_cli("show", "huawei/qingyun-l420x")
         self.assertEqual(res_show.returncode, 0, res_show.stderr)
@@ -289,6 +298,29 @@ class CliAndSecurityTests(unittest.TestCase):
             self.assertEqual(plan_all["skipped_private"], [])
             checked_repos = {i["repo"] for i in plan_all["checkouts"]}
             self.assertIn("PaeoniaOS-Devices/qualcomm-common", checked_repos)
+
+            plan_dada_pub = paeonia_hub.build_init_plan(
+                REPO_ROOT, "xiaomi/dada", Path(tmpdir), include_private=False
+            )
+            dada_skipped = {i["repo"] for i in plan_dada_pub["skipped_private"]}
+            self.assertEqual(
+                dada_skipped,
+                {
+                    "PaeoniaOS-Devices/qualcomm-sm8750-bsp",
+                    "PaeoniaOS-Devices/qualcomm-sm8750-kernel",
+                    "PaeoniaOS-Devices/qualcomm-common",
+                    "PaeoniaOS-Devices/xiaomi-dada-overlay",
+                    "PaeoniaOS-Devices/xiaomi-dada-firmware",
+                },
+            )
+            plan_dada_all = paeonia_hub.build_init_plan(
+                REPO_ROOT, "xiaomi/dada", Path(tmpdir), include_private=True
+            )
+            self.assertEqual(plan_dada_all["skipped_private"], [])
+            dada_checked = {i["repo"] for i in plan_dada_all["checkouts"]}
+            self.assertIn("PaeoniaOS-Devices/qualcomm-sm8750-bsp", dada_checked)
+            self.assertIn("PaeoniaOS-Devices/qualcomm-common", dada_checked)
+            self.assertIn("PaeoniaOS-Devices/xiaomi-dada-overlay", dada_checked)
 
             plan_tv_pub = paeonia_hub.build_init_plan(
                 REPO_ROOT, "xiaomi/tschick", Path(tmpdir), include_private=False

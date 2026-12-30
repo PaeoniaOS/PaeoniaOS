@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# PaeoniaOS Multi-SoC & Active Device Matrix (9 SoCs / 13 Confirmed Devices)
+# PaeoniaOS Multi-SoC & Active Device Matrix (10 SoCs / 14 Confirmed Devices)
 # Synchronized with PaeoniaOS/devices/PORTING-MATRIX.md
 
 schema_version = 1
 
 # ---------------------------------------------------------------------------
-# Active Silicon Platforms (9 Chipsets across 9 Silicon Teams)
+# Active Silicon Platforms (10 Chipsets across 10 Silicon Teams)
 # ---------------------------------------------------------------------------
 
 [[soc]]
@@ -42,6 +42,19 @@ team = "PaeoniaOS-Devices/team-qualcomm-sm8850"
 bsp_repo = "PaeoniaOS-Devices/qualcomm-sm8850-bsp"
 bsp_visibility = "private"
 kernel_repo = "PaeoniaOS-Devices/qualcomm-sm8850-kernel"
+kernel_visibility = "private"
+common_repo = "PaeoniaOS-Devices/qualcomm-common"
+
+[[soc]]
+id = "qualcomm-sm8750"
+vendor = "qualcomm"
+name = "Qualcomm SM8750 (Snapdragon 8 Elite)"
+name_zh = "高通骁龙 SM8750（骁龙 8 至尊版）"
+family = "qualcomm-sm8750"
+team = "PaeoniaOS-Devices/team-qualcomm-sm8750"
+bsp_repo = "PaeoniaOS-Devices/qualcomm-sm8750-bsp"
+bsp_visibility = "private"
+kernel_repo = "PaeoniaOS-Devices/qualcomm-sm8750-kernel"
 kernel_visibility = "private"
 common_repo = "PaeoniaOS-Devices/qualcomm-common"
 
@@ -121,7 +134,7 @@ kernel_repo = "PaeoniaOS-Devices/mediatek-mt5895-kernel"
 kernel_visibility = "private"
 
 # ---------------------------------------------------------------------------
-# Confirmed Active Devices (13 Devices, 2+2 Repository Layout)
+# Confirmed Active Devices (14 Devices, 2+2 Repository Layout)
 # ---------------------------------------------------------------------------
 
 [[device]]
@@ -293,6 +306,31 @@ firmware_visibility = "permanent-private"
 common_repo = "PaeoniaOS-Devices/qualcomm-common"
 notes = "SM8850 silicon team workspace provisioned; shares qualcomm-common userspace reuse pool."
 notes_zh = "SM8850 芯片组工作区已就绪，共享 qualcomm-common 跨代高通用户态复用池。"
+
+[[device]]
+id = "xiaomi/dada"
+vendor = "xiaomi"
+codename = "dada"
+model = "Xiaomi 15"
+model_zh = "小米 15"
+form_factor = "phone"
+soc = "qualcomm-sm8750"
+status_tier = "incubating"
+stage = "Incubating (2+2 Workspace Ready)"
+stage_zh = "私有孵化（2+2 工作区就绪）"
+team = "PaeoniaOS-Devices/team-qualcomm-sm8750"
+maintainers = ["Tiu000"]
+bsp_repo = "PaeoniaOS-Devices/qualcomm-sm8750-bsp"
+bsp_visibility = "private"
+kernel_repo = "PaeoniaOS-Devices/qualcomm-sm8750-kernel"
+kernel_visibility = "private"
+overlay_repo = "PaeoniaOS-Devices/xiaomi-dada-overlay"
+overlay_visibility = "private"
+firmware_repo = "PaeoniaOS-Devices/xiaomi-dada-firmware"
+firmware_visibility = "permanent-private"
+common_repo = "PaeoniaOS-Devices/qualcomm-common"
+notes = "SM8750 silicon team workspace provisioned; shares qualcomm-common userspace reuse pool."
+notes_zh = "SM8750 芯片组工作区已就绪，共享 qualcomm-common 跨代高通用户态复用池。"
 
 [[device]]
 id = "xiaomi/sheng"
