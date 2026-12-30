@@ -2,13 +2,13 @@
 
 ## 1. Identity & Real Status
 - **Repository**: `PaeoniaOS/PaeoniaOS` (official flagship hub, declarative workspace manifests, and zero-dependency `./paeonia` CLI bootstrapper).
-- **Project scope**: PaeoniaOS is **not a standalone OS**; it ports HarmonyOS and OpenHarmony to non-native hardware (`16 dual-org public + 6 personal companion` repos; `9 SoCs / 13 devices`; `PaeoniaOS-Devices` has `5 public + 47 active private` repos).
+- **Project scope**: PaeoniaOS is **not a standalone OS**; it ports HarmonyOS and OpenHarmony to non-native hardware (`16 dual-org public + 6 personal companion` repos; `10 SoCs / 14 devices`; `PaeoniaOS-Devices` has `5 public + 51 active private` repos).
 - **Status**: Active production hub (`Apache-2.0`, Python 3.11+ stdlib only).
 
 ## 2. Directory Ownership & Key Symbols
 - `paeonia` & `scripts/paeonia_hub.py`: Zero-dep CLI (`check-deps`, `list-components`, `list-devices`, `show`, `init --dry-run|--execute`, `build_init_plan()`, `resolve_safe_path()`).
 - `manifests/components.toml`: Authoritative catalog of `PaeoniaOS/*` components and shared reuse pools (`ohos-kernel-drivers`, `mesa-ohos`, `qualcomm-common`).
-- `manifests/devices.toml`: Authoritative multi-SoC and device matrix (`9 SoCs / 13 devices`, including `xiaomi/dijun`, `huawei/qingyun-l420x`, and `xiaomi/tschick`).
+- `manifests/devices.toml`: Authoritative multi-SoC and device matrix (`10 SoCs / 14 devices`, including `xiaomi/dijun`, `huawei/qingyun-l420x`, `xiaomi/dada`, and `xiaomi/tschick`).
 - `manifests/default.xml`: Google `repo` manifest for syncing public repositories.
 - `Documentation/`: Bilingual `ARCHITECTURE*.md` and `PORTING-CHECKLIST*.md`.
 - `tests/test_paeonia_hub.py`: Unit tests validating TOML/XML consistency, path safety, and CLI planning.
