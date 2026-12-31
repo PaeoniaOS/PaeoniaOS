@@ -60,7 +60,7 @@ repo sync -j$(nproc)
 
 > **CI 校验边界**：公开 CI 运行组织卫生/DCO 1.1、`tests/test_paeonia_hub.py` 与离线 `--dry-run` `./paeonia` 冒烟；**不**执行联网 `--execute` 克隆、私有仓拉取或子仓库编译。
 
-## 硬件适配进展（10 芯片平台 / 14 机型）
+## 硬件适配进展（11 芯片平台 / 15 机型）
 
 单一事实源：[`manifests/devices.toml`](manifests/devices.toml) 与 [`PORTING-MATRIX.zh-CN.md`][matrix]。
 
@@ -70,7 +70,7 @@ repo sync -j$(nproc)
 | 华为擎云 L420x（`qingyun-l420x`） | `Kirin 9000C` | `Stage 1` | 原厂 `5.10.97`、CPU/DRM 实时帧与 SSH |
 
 <details>
-<summary>查看其余 12 款社区与私有孵化 2+2 机型</summary>
+<summary>查看其余 13 款社区与私有孵化 2+2 机型</summary>
 
 | 机型（代号） | 芯片平台 | 阶段 | 维护者 |
 | :--- | :--- | :--- | :--- |
@@ -84,6 +84,7 @@ repo sync -j$(nproc)
 | 小米平板 6S Pro（`sheng`） | `SM8550` | `私有孵化` | `@Mark8924` |
 | 华为 MatePad 11（`dby-w09`） | `SM8250` | `私有孵化` | `@UBC2008` |
 | 小米平板 5 Pro（`elish`） | `SM8250-AC` | `私有孵化` | `@Lw5959` |
+| 红米 Note 10 Pro 5G（`chopin`） | `MT6891` | `私有孵化` | `@Dream-s-Wang` |
 | Moto G54 5G（`cancunf`） | `MT6855` | `私有孵化` | `@Cookie222333` |
 | 小米电视大师 77（`tschick`） | `MT5895` | `Stage 0` | `@Hi-Jiajun` |
 

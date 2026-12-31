@@ -60,7 +60,7 @@ repo sync -j$(nproc)
 
 > **CI Scope**: Public CI runs org hygiene/DCO 1.1, `tests/test_paeonia_hub.py`, and offline `--dry-run` `./paeonia` smoke checks. It does **not** run live `--execute` clones, access private repos, or compile sub-repositories.
 
-## Hardware Status (10 SoCs / 14 Devices)
+## Hardware Status (11 SoCs / 15 Devices)
 
 Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`PORTING-MATRIX.md`][matrix].
 
@@ -70,7 +70,7 @@ Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`
 | Qingyun L420x (`qingyun-l420x`) | `Kirin 9000C` | `Stage 1` | Stock `5.10.97`, CPU/DRM live frames, SSH |
 
 <details>
-<summary>View all 12 community &amp; incubating 2+2 devices</summary>
+<summary>View all 13 community &amp; incubating 2+2 devices</summary>
 
 | Device (`Codename`) | SoC | Stage | Maintainer |
 | :--- | :--- | :--- | :--- |
@@ -84,6 +84,7 @@ Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`
 | Xiaomi Pad 6S Pro (`sheng`) | `SM8550` | `Incubating` | `@Mark8924` |
 | Huawei MatePad 11 (`dby-w09`) | `SM8250` | `Incubating` | `@UBC2008` |
 | Xiaomi Pad 5 Pro (`elish`) | `SM8250-AC` | `Incubating` | `@Lw5959` |
+| Redmi Note 10 Pro 5G (`chopin`) | `MT6891` | `Incubating` | `@Dream-s-Wang` |
 | Moto G54 5G (`cancunf`) | `MT6855` | `Incubating` | `@Cookie222333` |
 | Mi TV Master 77 (`tschick`) | `MT5895` | `Stage 0` | `@Hi-Jiajun` |
 
