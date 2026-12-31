@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# PaeoniaOS Multi-SoC & Active Device Matrix (10 SoCs / 14 Confirmed Devices)
+# PaeoniaOS Multi-SoC & Active Device Matrix (11 SoCs / 15 Confirmed Devices)
 # Synchronized with PaeoniaOS/devices/PORTING-MATRIX.md
 
 schema_version = 1
 
 # ---------------------------------------------------------------------------
-# Active Silicon Platforms (10 Chipsets across 10 Silicon Teams)
+# Active Silicon Platforms (11 Chipsets across 11 Silicon Teams)
 # ---------------------------------------------------------------------------
 
 [[soc]]
@@ -98,6 +98,18 @@ kernel_visibility = "private"
 common_repo = "PaeoniaOS-Devices/qualcomm-common"
 
 [[soc]]
+id = "mediatek-mt6891"
+vendor = "mediatek"
+name = "MediaTek MT6891 (Dimensity 1100)"
+name_zh = "联发科天玑 MT6891（天玑 1100）"
+family = "mediatek-mt6891"
+team = "PaeoniaOS-Devices/team-mediatek-mt6891"
+bsp_repo = "PaeoniaOS-Devices/mediatek-mt6891-bsp"
+bsp_visibility = "private"
+kernel_repo = "PaeoniaOS-Devices/mediatek-mt6891-kernel"
+kernel_visibility = "private"
+
+[[soc]]
 id = "mediatek-mt6855"
 vendor = "mediatek"
 name = "MediaTek MT6855 (Dimensity 7020)"
@@ -134,7 +146,7 @@ kernel_repo = "PaeoniaOS-Devices/mediatek-mt5895-kernel"
 kernel_visibility = "private"
 
 # ---------------------------------------------------------------------------
-# Confirmed Active Devices (14 Devices, 2+2 Repository Layout)
+# Confirmed Active Devices (15 Devices, 2+2 Repository Layout)
 # ---------------------------------------------------------------------------
 
 [[device]]
@@ -431,6 +443,30 @@ firmware_visibility = "permanent-private"
 common_repo = "PaeoniaOS-Devices/qualcomm-common"
 notes = "Mainline Linux and edk2-msm UEFI foundation ready; shares qualcomm-common and Mesa Freedreno FD5xx collaboration track."
 notes_zh = "主线 Linux 与 edk2-msm UEFI 引导环境已就绪，共享 qualcomm-common 与 Mesa Freedreno FD5xx 图形协同轨。"
+
+[[device]]
+id = "xiaomi/chopin"
+vendor = "xiaomi"
+codename = "chopin"
+model = "Redmi Note 10 Pro 5G"
+model_zh = "红米 Note 10 Pro 5G"
+form_factor = "phone"
+soc = "mediatek-mt6891"
+status_tier = "incubating"
+stage = "Incubating (2+2 Workspace Ready)"
+stage_zh = "私有孵化（2+2 工作区就绪）"
+team = "PaeoniaOS-Devices/team-mediatek-mt6891"
+maintainers = ["Dream-s-Wang"]
+bsp_repo = "PaeoniaOS-Devices/mediatek-mt6891-bsp"
+bsp_visibility = "private"
+kernel_repo = "PaeoniaOS-Devices/mediatek-mt6891-kernel"
+kernel_visibility = "private"
+overlay_repo = "PaeoniaOS-Devices/xiaomi-chopin-overlay"
+overlay_visibility = "private"
+firmware_repo = "PaeoniaOS-Devices/xiaomi-chopin-firmware"
+firmware_visibility = "permanent-private"
+notes = "MT6891 silicon team workspace provisioned for Redmi Note 10 Pro 5G (China 5G edition); private incubation."
+notes_zh = "红米 Note 10 Pro 5G 国行版 MT6891 芯片组工作区已就绪，处于私有孵化阶段。"
 
 [[device]]
 id = "motorola/cancunf"

@@ -39,6 +39,7 @@ EXPECTED_SOC_IDS = {
     "qualcomm-sm8550",
     "qualcomm-sm8250",
     "qualcomm-sdm660",
+    "mediatek-mt6891",
     "mediatek-mt6855",
     "mediatek-mt5895",
     "apple-a9",
@@ -57,6 +58,7 @@ EXPECTED_DEVICE_IDS = {
     "huawei/dby-w09",
     "xiaomi/elish",
     "oppo/r11s",
+    "xiaomi/chopin",
     "motorola/cancunf",
     "xiaomi/tschick",
 }
@@ -103,13 +105,13 @@ class ManifestIntegrityTests(unittest.TestCase):
 
         socs = data.get("soc", [])
         soc_ids = [s["id"] for s in socs]
-        self.assertEqual(len(soc_ids), 10)
+        self.assertEqual(len(soc_ids), 11)
         self.assertEqual(len(soc_ids), len(set(soc_ids)))
         self.assertEqual(set(soc_ids), EXPECTED_SOC_IDS)
 
         devices = data.get("device", [])
         dev_ids = [d["id"] for d in devices]
-        self.assertEqual(len(dev_ids), 14)
+        self.assertEqual(len(dev_ids), 15)
         self.assertEqual(len(dev_ids), len(set(dev_ids)))
         self.assertEqual(set(dev_ids), EXPECTED_DEVICE_IDS)
 
@@ -231,8 +233,16 @@ class CliAndSecurityTests(unittest.TestCase):
         res_dev = self._run_cli("list-devices", "--json")
         self.assertEqual(res_dev.returncode, 0, res_dev.stderr)
         dev_payload = json.loads(res_dev.stdout)
-        self.assertEqual(len(dev_payload["socs"]), 10)
-        self.assertEqual(len(dev_payload["devices"]), 14)
+        self.assertEqual(len(dev_payload["socs"]), 11)
+        self.assertEqual(len(dev_payload["devices"]), 15)
+
+        res_chopin = self._run_cli("show", "xiaomi/chopin")
+        self.assertEqual(res_chopin.returncode, 0, res_chopin.stderr)
+        self.assertIn("Redmi Note 10 Pro 5G", res_chopin.stdout)
+        self.assertIn("PaeoniaOS-Devices/mediatek-mt6891-bsp", res_chopin.stdout)
+        self.assertIn("PaeoniaOS-Devices/mediatek-mt6891-kernel", res_chopin.stdout)
+        self.assertIn("PaeoniaOS-Devices/xiaomi-chopin-overlay", res_chopin.stdout)
+        self.assertIn("PaeoniaOS-Devices/xiaomi-chopin-firmware", res_chopin.stdout)
 
         res_dada = self._run_cli("show", "xiaomi/dada")
         self.assertEqual(res_dada.returncode, 0, res_dada.stderr)
@@ -321,6 +331,28 @@ class CliAndSecurityTests(unittest.TestCase):
             self.assertIn("PaeoniaOS-Devices/qualcomm-sm8750-bsp", dada_checked)
             self.assertIn("PaeoniaOS-Devices/qualcomm-common", dada_checked)
             self.assertIn("PaeoniaOS-Devices/xiaomi-dada-overlay", dada_checked)
+
+            plan_chopin_pub = paeonia_hub.build_init_plan(
+                REPO_ROOT, "xiaomi/chopin", Path(tmpdir), include_private=False
+            )
+            chopin_skipped = {i["repo"] for i in plan_chopin_pub["skipped_private"]}
+            self.assertEqual(
+                chopin_skipped,
+                {
+                    "PaeoniaOS-Devices/mediatek-mt6891-bsp",
+                    "PaeoniaOS-Devices/mediatek-mt6891-kernel",
+                    "PaeoniaOS-Devices/xiaomi-chopin-overlay",
+                    "PaeoniaOS-Devices/xiaomi-chopin-firmware",
+                },
+            )
+            plan_chopin_all = paeonia_hub.build_init_plan(
+                REPO_ROOT, "xiaomi/chopin", Path(tmpdir), include_private=True
+            )
+            self.assertEqual(plan_chopin_all["skipped_private"], [])
+            chopin_checked = {i["repo"] for i in plan_chopin_all["checkouts"]}
+            self.assertIn("PaeoniaOS-Devices/mediatek-mt6891-bsp", chopin_checked)
+            self.assertIn("PaeoniaOS-Devices/mediatek-mt6891-kernel", chopin_checked)
+            self.assertIn("PaeoniaOS-Devices/xiaomi-chopin-overlay", chopin_checked)
 
             plan_tv_pub = paeonia_hub.build_init_plan(
                 REPO_ROOT, "xiaomi/tschick", Path(tmpdir), include_private=False
