@@ -46,6 +46,7 @@ git clone https://github.com/PaeoniaOS/PaeoniaOS.git && cd PaeoniaOS
 ./paeonia list-devices
 ./paeonia init --device xiaomi/dijun --dry-run
 ./paeonia init --device xiaomi/dijun --workspace ./workspace --execute
+./paeonia hygiene --target . --profile auto
 ```
 
 <details>
@@ -117,7 +118,7 @@ Public footprint: **16 dual-org public repos** (`PaeoniaOS`: 11, `PaeoniaOS-Devi
 
 - Docs: [`paeoniaos.com`](https://paeoniaos.com/) | [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) | [`Documentation/PORTING-CHECKLIST.md`](Documentation/PORTING-CHECKLIST.md)
 - Community: [Discussions][disc] | QQ Group `913205784` | [Device / RFC Intake][intake]
-- Contributing & license: [`CONTRIBUTING.md`](CONTRIBUTING.md) (DCO 1.1 `git commit -s`) | [`SECURITY.md`](SECURITY.md) | [Apache-2.0](LICENSE) ([`NOTICE`](NOTICE)). Independent open-source project, unaffiliated with any hardware vendor.
+- Contributing & license: [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md) (DCO 1.1 `git commit -s`) | [`SECURITY.md`](https://github.com/PaeoniaOS/.github/blob/main/SECURITY.md) (`./paeonia` enforces strict device-ID, workspace-path, HTTPS-allowlist, and `--` Git option boundaries) | [Apache-2.0](LICENSE) ([`NOTICE`](NOTICE)). Independent open-source project, unaffiliated with any hardware vendor.
 
 [legal]: https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md
 [catalog-json]: https://github.com/PaeoniaOS/devices/blob/main/catalog/devices.json

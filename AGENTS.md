@@ -11,7 +11,7 @@
   - `scripts/hub_catalog.py`: SSOT `catalog/devices.json` loader (`--catalog` / `PAEONIA_DEVICES_CATALOG` / sibling) with offline `manifests/devices.toml` fallback and `external_upstream` support.
   - `scripts/hub_planner.py`: `check_host_dependencies()`, `build_init_plan()`, `execute_init_plan()`.
   - `scripts/sync_manifests.py`: Deterministic generator (`--check` drift gate) producing `manifests/devices.toml` and `manifests/default.xml` from `PaeoniaOS/devices/catalog/devices.json`.
-  - `scripts/paeonia_hub.py`: Thin CLI entrypoint (`check-deps`, `list-components`, `list-devices`, `show`, `init --dry-run|--execute`).
+  - `scripts/paeonia_hub.py`: Thin CLI entrypoint (`check-deps`, `list-components`, `list-devices`, `show`, `init --dry-run|--execute`, `hygiene`).
 - `manifests/components.toml`: Authoritative catalog of `PaeoniaOS/*` components and shared reuse pools (`ohos-kernel-drivers`, `mesa-ohos`, `qualcomm-common`).
 - `manifests/devices.toml` & `manifests/default.xml`: Deterministically synced multi-SoC/device matrix and public-only Google `repo` manifest generated from `PaeoniaOS/devices/catalog/devices.json`.
 - `Documentation/`: Bilingual `ARCHITECTURE*.md` and `PORTING-CHECKLIST*.md`.
@@ -22,6 +22,7 @@
 - `PYTHONDONTWRITEBYTECODE=1 python3 -O -B -m scripts.sync_manifests --check`: Verifies zero drift between sibling `PaeoniaOS/devices/catalog/devices.json` and `manifests/{devices.toml,default.xml}`.
 - `./paeonia check-deps && ./paeonia list-components && ./paeonia list-devices`: Non-mutating host/catalog inspection.
 - `./paeonia show xiaomi/dijun && ./paeonia init --device xiaomi/dijun --dry-run`: Offline checkout planning (defaults to `--dry-run`, public repos only).
+- `./paeonia hygiene --target . --profile auto`: Thin local wrapper delegating to `PaeoniaOS/.github/scripts/hygiene_gate.py` (`--gate-repo` or `PAEONIA_ORG_GITHUB_DIR`).
 - **CI verifies**: Reusable org hygiene & DCO 1.1 gate, `unittest` suite, and offline `--dry-run` CLI smoke checks.
 - **CI does NOT verify**: Live `git clone --execute` network checkouts, private repo cloning (`--include-private`), or building synced sub-repositories.
 

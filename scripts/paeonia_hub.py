@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -178,6 +180,57 @@ def _cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_hygiene_gate_script(gate_repo: Path | None) -> Path | None:
+    """Locate PaeoniaOS/.github/scripts/hygiene_gate.py without duplicating any rule logic."""
+    candidates: list[Path] = []
+    if gate_repo is not None:
+        candidates.append(gate_repo)
+    env_dir = os.environ.get("PAEONIA_ORG_GITHUB_DIR", "").strip()
+    if env_dir:
+        candidates.append(Path(env_dir))
+    candidates.extend([REPO_ROOT.parent / ".github", REPO_ROOT.parent / "PaeoniaOS" / ".github"])
+
+    for base in candidates:
+        script = base / "scripts" / "hygiene_gate.py"
+        if not os.path.lexists(script):
+            if gate_repo is not None and base == gate_repo:
+                return None
+            continue
+        if os.path.islink(script):
+            raise ValidationError(f"Symlink hygiene gate script rejected: {script}")
+        if script.is_file():
+            return script.resolve()
+    return None
+
+
+def _cmd_hygiene(args: argparse.Namespace) -> int:
+    gate_arg = Path(args.gate_repo) if args.gate_repo else None
+    gate_script = _resolve_hygiene_gate_script(gate_arg)
+    if gate_script is None:
+        print(
+            "error: unable to locate PaeoniaOS/.github/scripts/hygiene_gate.py.\n"
+            "hint: clone https://github.com/PaeoniaOS/.github into ../.github, "
+            "or pass --gate-repo <dir> / set PAEONIA_ORG_GITHUB_DIR=<dir>.",
+            file=sys.stderr,
+        )
+        return 1
+
+    target = Path(os.path.abspath(args.target))
+    cmd = [sys.executable, "-O", "-B", str(gate_script), "--root", str(target), "--profile", args.profile]
+    if args.no_dco:
+        cmd.append("--no-dco")
+    if args.all_commits:
+        cmd.append("--all-commits")
+    if args.incubation_mode:
+        cmd.append("--incubation-mode")
+    if args.json:
+        cmd.append("--json")
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.run(cmd, env=env, check=False)
+    return int(proc.returncode)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="paeonia",
@@ -218,6 +271,16 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--execute", action="store_true", default=False, help="Execute git clone commands and symlink creation")
     p_init.add_argument("--json", action="store_true", help="Emit JSON output")
     p_init.set_defaults(func=_cmd_init)
+
+    p_hyg = sub.add_parser("hygiene", help="Delegate repository hygiene & DCO 1.1 check to PaeoniaOS/.github")
+    p_hyg.add_argument("--target", default=".", help="Target repository directory to scan (default: .)")
+    p_hyg.add_argument("--profile", default="auto", help="Hygiene profile passed to hygiene_gate.py (default: auto)")
+    p_hyg.add_argument("--gate-repo", default=None, help="Explicit path to local PaeoniaOS/.github checkout")
+    p_hyg.add_argument("--no-dco", action="store_true", help="Skip Git DCO 1.1 commit sign-off check")
+    p_hyg.add_argument("--all-commits", action="store_true", help="Check DCO 1.1 across full Git history")
+    p_hyg.add_argument("--incubation-mode", action="store_true", help="Pass --incubation-mode to hygiene_gate.py")
+    p_hyg.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_hyg.set_defaults(func=_cmd_hygiene)
 
     return parser
 
