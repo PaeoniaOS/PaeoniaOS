@@ -21,7 +21,9 @@ ENV_CATALOG_VAR = "PAEONIA_DEVICES_CATALOG"
 
 
 def load_components(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
-    path = hub_safety.reject_symlink_path(repo_root / "manifests" / "components.toml", label="components.toml")
+    path = hub_safety.reject_symlink_path(
+        repo_root / "manifests" / "components.toml", label="components.toml", root=repo_root
+    )
     with path.open("rb") as fh:
         return tomllib.load(fh)
 
@@ -39,7 +41,7 @@ def _normalize_soc_entry(raw: Any, idx: int) -> dict[str, Any]:
     if "common_repo" in raw and raw["common_repo"]:
         hub_safety.validate_repo_slug(raw["common_repo"])
         entry["common_repo"] = raw["common_repo"]
-    if "external_upstream" in raw and raw["external_upstream"] is not None:
+    if "external_upstream" in raw:
         entry["external_upstream"] = hub_safety.validate_external_upstream(raw["external_upstream"], f"socs[{idx}]")
     return entry
 
@@ -75,14 +77,14 @@ def _normalize_device_entry(raw: Any, idx: int, soc_ids: set[str]) -> dict[str, 
     if "common_repo" in raw and raw["common_repo"]:
         hub_safety.validate_repo_slug(raw["common_repo"])
         entry["common_repo"] = raw["common_repo"]
-    if "external_upstream" in raw and raw["external_upstream"] is not None:
+    if "external_upstream" in raw:
         entry["external_upstream"] = hub_safety.validate_external_upstream(raw["external_upstream"], f"devices[{idx}]")
     return entry
 
 
-def load_devices_json(catalog_path: Path) -> dict[str, Any]:
+def load_devices_json(catalog_path: Path, *, root: Path | None = None) -> dict[str, Any]:
     """Load and validate authoritative PaeoniaOS/devices catalog/devices.json."""
-    safe = hub_safety.reject_symlink_path(catalog_path, label="devices.json")
+    safe = hub_safety.reject_symlink_path(catalog_path, label="devices.json", root=root)
     if not safe.is_file():
         raise hub_safety.ValidationError(f"Device catalog JSON not found: {safe}")
     try:
@@ -156,9 +158,11 @@ def load_devices(
             return load_devices_json(Path(env_val))
         sibling = repo_root.resolve().parent / "devices" / "catalog" / "devices.json"
         if sibling.exists() or sibling.is_symlink():
-            return load_devices_json(sibling)
+            return load_devices_json(sibling, root=sibling.parents[1])
 
-    toml_path = hub_safety.reject_symlink_path(repo_root / "manifests" / "devices.toml", label="devices.toml")
+    toml_path = hub_safety.reject_symlink_path(
+        repo_root / "manifests" / "devices.toml", label="devices.toml", root=repo_root
+    )
     with toml_path.open("rb") as fh:
         data = tomllib.load(fh)
     data.setdefault("source", f"devices.toml:{toml_path}")
