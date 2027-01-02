@@ -207,7 +207,7 @@ def sync_or_check_manifests(
     )
     issues: list[str] = []
     for target, expected in targets:
-        safe = hub_safety.reject_symlink_path(target, label=target.name)
+        safe = hub_safety.reject_symlink_path(target, label=target.name, root=repo_root)
         if check:
             if not safe.is_file():
                 issues.append(f"missing_manifest:{safe.name}")
@@ -215,7 +215,7 @@ def sync_or_check_manifests(
             if safe.read_text(encoding="utf-8") != expected:
                 issues.append(f"manifest_drift:{safe.name}")
         else:
-            hub_safety.atomic_write_text(safe, expected)
+            hub_safety.atomic_write_text(safe, expected, root=repo_root)
     return issues
 
 

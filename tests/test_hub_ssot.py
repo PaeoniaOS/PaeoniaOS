@@ -81,9 +81,10 @@ class TestHubSSOTAndSync(unittest.TestCase):
 
     def test_sync_manifests_zero_drift_against_sibling_ssot(self) -> None:
         sibling = REPO_ROOT.parent / "devices" / "catalog" / "devices.json"
-        if sibling.is_file():
-            issues = sync_manifests.sync_or_check_manifests(sibling, REPO_ROOT, check=True)
-            self.assertEqual(issues, [])
+        if not sibling.is_file():
+            self.skipTest("sibling PaeoniaOS/devices catalog not present in single-repo checkout")
+        issues = sync_manifests.sync_or_check_manifests(sibling, REPO_ROOT, check=True)
+        self.assertEqual(issues, [])
 
     def test_sync_manifests_write_check_and_drift_detection(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -118,18 +119,51 @@ class TestHubSSOTAndSync(unittest.TestCase):
             with self.assertRaises(hub_safety.ValidationError):
                 hub_catalog.load_devices_json(link)
 
+            # Unbounded external path under symlinked ancestor (e.g. /var -> /private/var) is allowed when target is regular,
+            # while bounded root check rejects any symlink ancestor inside root
+            real_dir = tmp / "real_dir"
+            real_dir.mkdir()
+            (real_dir / "devices.json").write_text(json.dumps(_sample_catalog_payload()), encoding="utf-8")
+            link_dir = tmp / "link_dir"
+            os.symlink(real_dir, link_dir)
+            loaded_via_link_dir = hub_catalog.load_devices_json(link_dir / "devices.json")
+            self.assertEqual(len(loaded_via_link_dir["device"]), 1)
+            with self.assertRaises(hub_safety.ValidationError):
+                hub_safety.reject_symlink_path(link_dir / "devices.json", label="bounded", root=tmp)
+
             bad = tmp / "bad.json"
             bad.write_text("{malformed", encoding="utf-8")
             with self.assertRaises(hub_safety.ValidationError):
                 hub_catalog.load_devices_json(bad)
 
-            # Invalid external_upstream URL rejected
-            bad_ext = _sample_catalog_payload()
-            bad_ext["devices"][0]["external_upstream"]["url"] = "http://github.com/community/demo"
-            bad_ext_path = tmp / "bad_ext.json"
-            bad_ext_path.write_text(json.dumps(bad_ext), encoding="utf-8")
-            with self.assertRaises(hub_safety.ValidationError):
-                hub_catalog.load_devices_json(bad_ext_path)
+            # Invalid external_upstream URLs / .git & trailing-slash private bypasses / non-dict rejected on both device & soc
+            bad_upstreams: list[object] = [
+                {"org": "community", "repo": "demo", "url": "http://github.com/community/demo"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/ExampleOrg/demo-firmware.git/"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/ExampleOrg/demo-overlay.git"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/ExampleOrg/demo-private/"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/ExampleOrg/demo-dev.git/"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/ExampleOrg/qualcomm-common.git/"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/ExampleOrg/demo%2dfirmware/"},
+                {"org": "community", "repo": "demo-firmware", "url": "https://github.com/community/public-demo"},
+                {"org": "community", "repo": "demo", "url": "https://github.com/community/demo", "notes": "bad\x07ctrl"},
+                None,
+                "not-a-mapping",
+            ]
+            for idx, bad_item in enumerate(bad_upstreams):
+                bad_dev = _sample_catalog_payload()
+                bad_dev["devices"][0]["external_upstream"] = bad_item
+                bad_dev_path = tmp / f"bad_dev_{idx}.json"
+                bad_dev_path.write_text(json.dumps(bad_dev), encoding="utf-8")
+                with self.assertRaises(hub_safety.ValidationError, msg=f"device case {idx} should fail"):
+                    hub_catalog.load_devices_json(bad_dev_path)
+
+                bad_soc = _sample_catalog_payload()
+                bad_soc["socs"][0]["external_upstream"] = bad_item
+                bad_soc_path = tmp / f"bad_soc_{idx}.json"
+                bad_soc_path.write_text(json.dumps(bad_soc), encoding="utf-8")
+                with self.assertRaises(hub_safety.ValidationError, msg=f"soc case {idx} should fail"):
+                    hub_catalog.load_devices_json(bad_soc_path)
 
             # Atomic rollback preserves original target file
             target = tmp / "devices.toml"
