@@ -60,9 +60,9 @@ repo sync -j$(nproc)
 
 > **CI Scope**: Public CI runs org hygiene/DCO 1.1, `tests/test_paeonia_hub.py`, and offline `--dry-run` `./paeonia` smoke checks. It does **not** run live `--execute` clones, access private repos, or compile sub-repositories.
 
-## Hardware Status (11 SoCs / 15 Devices)
+## Hardware Status
 
-Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`PORTING-MATRIX.md`][matrix].
+Authoritative SSOT: [`PaeoniaOS/devices/catalog/devices.json`][catalog-json] (generated [`PORTING-MATRIX.md`][matrix] and synced [`manifests/devices.toml`](manifests/devices.toml)).
 
 | Device (`Codename`) | SoC | Stage | Highlight |
 | :--- | :--- | :--- | :--- |
@@ -70,7 +70,7 @@ Authoritative sources: [`manifests/devices.toml`](manifests/devices.toml) and [`
 | Qingyun L420x (`qingyun-l420x`) | `Kirin 9000C` | `Stage 1` | Stock `5.10.97`, CPU/DRM live frames, SSH |
 
 <details>
-<summary>View all 13 community &amp; incubating 2+2 devices</summary>
+<summary>Community &amp; incubating 2+2 devices (see PORTING-MATRIX.md for live roster)</summary>
 
 | Device (`Codename`) | SoC | Stage | Maintainer |
 | :--- | :--- | :--- | :--- |
@@ -120,6 +120,7 @@ Public footprint: **16 dual-org public repos** (`PaeoniaOS`: 11, `PaeoniaOS-Devi
 - Contributing & license: [`CONTRIBUTING.md`](CONTRIBUTING.md) (DCO 1.1 `git commit -s`) | [`SECURITY.md`](SECURITY.md) | [Apache-2.0](LICENSE) ([`NOTICE`](NOTICE)). Independent open-source project, unaffiliated with any hardware vendor.
 
 [legal]: https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md
+[catalog-json]: https://github.com/PaeoniaOS/devices/blob/main/catalog/devices.json
 [matrix]: https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.md
 [core]: https://github.com/PaeoniaOS/core
 [builder]: https://github.com/PaeoniaOS/builder

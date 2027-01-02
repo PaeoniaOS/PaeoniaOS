@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # PaeoniaOS Multi-SoC & Active Device Matrix (11 SoCs / 15 Confirmed Devices)
-# Synchronized with PaeoniaOS/devices/PORTING-MATRIX.md
+# Auto-generated from PaeoniaOS/devices/catalog/devices.json by scripts/sync_manifests.py.
 
 schema_version = 1
 
 # ---------------------------------------------------------------------------
-# Active Silicon Platforms (11 Chipsets across 11 Silicon Teams)
+# Active Silicon Platforms (11 Chipsets)
 # ---------------------------------------------------------------------------
 
 [[soc]]

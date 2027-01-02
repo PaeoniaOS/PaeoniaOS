@@ -60,9 +60,9 @@ repo sync -j$(nproc)
 
 > **CI 校验边界**：公开 CI 运行组织卫生/DCO 1.1、`tests/test_paeonia_hub.py` 与离线 `--dry-run` `./paeonia` 冒烟；**不**执行联网 `--execute` 克隆、私有仓拉取或子仓库编译。
 
-## 硬件适配进展（11 芯片平台 / 15 机型）
+## 硬件适配进展
 
-单一事实源：[`manifests/devices.toml`](manifests/devices.toml) 与 [`PORTING-MATRIX.zh-CN.md`][matrix]。
+单一权威数据源：[`PaeoniaOS/devices/catalog/devices.json`][catalog-json]（派生 [`PORTING-MATRIX.zh-CN.md`][matrix] 与同步清单 [`manifests/devices.toml`](manifests/devices.toml)）。
 
 | 机型（代号） | 芯片平台 | 阶段 | 实机进展摘要 |
 | :--- | :--- | :--- | :--- |
@@ -70,7 +70,7 @@ repo sync -j$(nproc)
 | 华为擎云 L420x（`qingyun-l420x`） | `Kirin 9000C` | `Stage 1` | 原厂 `5.10.97`、CPU/DRM 实时帧与 SSH |
 
 <details>
-<summary>查看其余 13 款社区与私有孵化 2+2 机型</summary>
+<summary>社区与私有孵化 2+2 机型（实时名录见 PORTING-MATRIX.zh-CN.md）</summary>
 
 | 机型（代号） | 芯片平台 | 阶段 | 维护者 |
 | :--- | :--- | :--- | :--- |
@@ -120,6 +120,7 @@ repo sync -j$(nproc)
 - 贡献与协议：[`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)（DCO 1.1 `git commit -s`）| [`SECURITY.zh-CN.md`](SECURITY.zh-CN.md) | [Apache-2.0](LICENSE)（[`NOTICE`](NOTICE)）。独立开源项目，与任何硬件厂商无隶属关系。
 
 [legal]: https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md
+[catalog-json]: https://github.com/PaeoniaOS/devices/blob/main/catalog/devices.json
 [matrix]: https://github.com/PaeoniaOS/devices/blob/main/PORTING-MATRIX.zh-CN.md
 [core]: https://github.com/PaeoniaOS/core
 [builder]: https://github.com/PaeoniaOS/builder
