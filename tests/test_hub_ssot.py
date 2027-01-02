@@ -307,6 +307,58 @@ class TestHubSSOTAndSync(unittest.TestCase):
                 self.assertEqual(res_env.returncode, 0, res_env.stderr)
                 self.assertIn("PAEONIA_HYGIENE_GATE=PASS", res_env.stdout)
 
+    def test_hygiene_subcommand_symlink_dir_env_fail_closed_and_profile_allowlist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            clean_repo = tmp / "sample_repo"
+            clean_repo.mkdir()
+            (clean_repo / "README.md").write_text("# Sample\n", encoding="utf-8")
+            empty_gate = tmp / "missing_gate"
+            empty_gate.mkdir()
+
+            # Symlink intermediate scripts/ directory escape rejected with exit 2
+            outside_scripts = tmp / "outside_scripts"
+            outside_scripts.mkdir()
+            (outside_scripts / "hygiene_gate.py").write_text("print('escaped')\n", encoding="utf-8")
+            sym_dir_gate = tmp / "sym_dir_gate"
+            sym_dir_gate.mkdir()
+            os.symlink(outside_scripts, sym_dir_gate / "scripts")
+            res_sym_dir = subprocess.run(
+                [str(REPO_ROOT / "paeonia"), "hygiene", "--target", str(clean_repo), "--gate-repo", str(sym_dir_gate), "--no-dco"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_sym_dir.returncode, 2)
+            self.assertIn("Symlink hygiene gate scripts directory rejected", res_sym_dir.stderr)
+
+            # Invalid explicit PAEONIA_ORG_GITHUB_DIR must fail closed even when sibling .github exists
+            for bad_env_val in (str(empty_gate), ""):
+                bad_env = dict(os.environ)
+                bad_env["PAEONIA_ORG_GITHUB_DIR"] = bad_env_val
+                res_bad_env = subprocess.run(
+                    [str(REPO_ROOT / "paeonia"), "hygiene", "--target", str(clean_repo), "--no-dco"],
+                    cwd=tmp,
+                    env=bad_env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(res_bad_env.returncode, 1, f"PAEONIA_ORG_GITHUB_DIR={bad_env_val!r} should fail closed")
+                self.assertIn("PAEONIA_ORG_GITHUB_DIR", res_bad_env.stderr)
+
+            # Invalid --profile value rejected by CLI allowlist
+            res_bad_prof = subprocess.run(
+                [str(REPO_ROOT / "paeonia"), "hygiene", "--target", str(clean_repo), "--profile", "bogus", "--no-dco"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_bad_prof.returncode, 2)
+            self.assertIn("invalid choice", res_bad_prof.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
