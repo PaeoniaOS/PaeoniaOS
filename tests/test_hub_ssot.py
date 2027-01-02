@@ -226,6 +226,87 @@ class TestHubSSOTAndSync(unittest.TestCase):
                 self.assertTrue(offline["source"].startswith("devices.toml:"))
                 self.assertEqual(len(offline["device"]), 15)
 
+    def test_duplicate_policy_files_removed_and_readme_links_org_ssot(self) -> None:
+        for fname in ("CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md", "SECURITY.md", "SECURITY.zh-CN.md"):
+            self.assertFalse((REPO_ROOT / fname).exists(), f"Duplicate policy file should be removed: {fname}")
+        readme_en = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        readme_zh = (REPO_ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
+        self.assertIn("https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md", readme_en)
+        self.assertIn("https://github.com/PaeoniaOS/.github/blob/main/SECURITY.md", readme_en)
+        self.assertIn("https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md", readme_zh)
+        self.assertIn("https://github.com/PaeoniaOS/.github/blob/main/SECURITY.zh-CN.md", readme_zh)
+
+    def test_hygiene_subcommand_thin_delegation_and_negative_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            clean_repo = tmp / "sample_repo"
+            clean_repo.mkdir()
+            (clean_repo / "README.md").write_text("# Sample\n", encoding="utf-8")
+
+            # Missing gate-repo returns exit 1 with offline guidance
+            empty_gate = tmp / "missing_gate"
+            empty_gate.mkdir()
+            res_missing = subprocess.run(
+                [str(REPO_ROOT / "paeonia"), "hygiene", "--target", str(clean_repo), "--gate-repo", str(empty_gate), "--no-dco"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_missing.returncode, 1)
+            self.assertIn("PAEONIA_ORG_GITHUB_DIR", res_missing.stderr)
+
+            # Symlink gate script rejected with exit 2
+            sym_gate = tmp / "sym_gate"
+            (sym_gate / "scripts").mkdir(parents=True)
+            dummy_real = tmp / "real_gate.py"
+            dummy_real.write_text("print('hi')\n", encoding="utf-8")
+            os.symlink(dummy_real, sym_gate / "scripts" / "hygiene_gate.py")
+            res_sym = subprocess.run(
+                [str(REPO_ROOT / "paeonia"), "hygiene", "--target", str(clean_repo), "--gate-repo", str(sym_gate), "--no-dco"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_sym.returncode, 2)
+            self.assertIn("Symlink hygiene gate script rejected", res_sym.stderr)
+
+            # Real sibling PaeoniaOS/.github delegation passes both via --gate-repo and PAEONIA_ORG_GITHUB_DIR
+            sibling_org = REPO_ROOT.parent / ".github"
+            if (sibling_org / "scripts" / "hygiene_gate.py").is_file():
+                res_ok = subprocess.run(
+                    [
+                        str(REPO_ROOT / "paeonia"),
+                        "hygiene",
+                        "--target",
+                        str(clean_repo),
+                        "--gate-repo",
+                        str(sibling_org),
+                        "--no-dco",
+                        "--json",
+                    ],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(res_ok.returncode, 0, res_ok.stderr)
+                self.assertTrue(json.loads(res_ok.stdout)["ok"])
+
+                env = dict(os.environ)
+                env["PAEONIA_ORG_GITHUB_DIR"] = str(sibling_org)
+                res_env = subprocess.run(
+                    [str(REPO_ROOT / "paeonia"), "hygiene", "--target", str(clean_repo), "--no-dco"],
+                    cwd=tmp,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(res_env.returncode, 0, res_env.stderr)
+                self.assertIn("PAEONIA_HYGIENE_GATE=PASS", res_env.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

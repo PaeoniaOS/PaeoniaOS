@@ -46,6 +46,7 @@ git clone https://github.com/PaeoniaOS/PaeoniaOS.git && cd PaeoniaOS
 ./paeonia list-devices
 ./paeonia init --device xiaomi/dijun --dry-run
 ./paeonia init --device xiaomi/dijun --workspace ./workspace --execute
+./paeonia hygiene --target . --profile auto
 ```
 
 <details>
@@ -117,7 +118,7 @@ repo sync -j$(nproc)
 
 - 文档：[`paeoniaos.com/zh/`](https://paeoniaos.com/zh/) | [`Documentation/ARCHITECTURE.zh-CN.md`](Documentation/ARCHITECTURE.zh-CN.md) | [`Documentation/PORTING-CHECKLIST.zh-CN.md`](Documentation/PORTING-CHECKLIST.zh-CN.md)
 - 社区：[Discussions][disc] | QQ 群 `913205784` | [新机型接入 / RFC][intake]
-- 贡献与协议：[`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)（DCO 1.1 `git commit -s`）| [`SECURITY.zh-CN.md`](SECURITY.zh-CN.md) | [Apache-2.0](LICENSE)（[`NOTICE`](NOTICE)）。独立开源项目，与任何硬件厂商无隶属关系。
+- 贡献与协议：[`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)（DCO 1.1 `git commit -s`）| [`SECURITY.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/SECURITY.zh-CN.md)（`./paeonia` 强制执行设备 ID、工作区路径边界、HTTPS 仓白名单与 `--` Git 参数终结符防御）| [Apache-2.0](LICENSE)（[`NOTICE`](NOTICE)）。独立开源项目，与任何硬件厂商无隶属关系。
 
 [legal]: https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md
 [catalog-json]: https://github.com/PaeoniaOS/devices/blob/main/catalog/devices.json
