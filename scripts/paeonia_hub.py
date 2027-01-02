@@ -180,26 +180,43 @@ def _cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+VALID_HYGIENE_PROFILES = ("auto", "default", "docs", "core", "recovery", "plugin", "org")
+
+
+def _validate_gate_script_under(base: Path) -> Path | None:
+    """Validate base/scripts/hygiene_gate.py segment-by-segment against symlink escapes."""
+    scripts_dir = base / "scripts"
+    script = scripts_dir / "hygiene_gate.py"
+    if os.path.islink(scripts_dir):
+        raise ValidationError(f"Symlink hygiene gate scripts directory rejected: {scripts_dir}")
+    if os.path.islink(script):
+        raise ValidationError(f"Symlink hygiene gate script rejected: {script}")
+    if not os.path.lexists(script):
+        return None
+    if not script.is_file():
+        raise ValidationError(f"Hygiene gate script is not a regular file: {script}")
+    base_resolved = base.resolve()
+    script_resolved = script.resolve()
+    try:
+        script_resolved.relative_to(base_resolved)
+    except ValueError as exc:
+        raise ValidationError(f"Hygiene gate script escapes gate repository root: {script}") from exc
+    return script_resolved
+
+
 def _resolve_hygiene_gate_script(gate_repo: Path | None) -> Path | None:
     """Locate PaeoniaOS/.github/scripts/hygiene_gate.py without duplicating any rule logic."""
-    candidates: list[Path] = []
     if gate_repo is not None:
-        candidates.append(gate_repo)
-    env_dir = os.environ.get("PAEONIA_ORG_GITHUB_DIR", "").strip()
-    if env_dir:
-        candidates.append(Path(env_dir))
-    candidates.extend([REPO_ROOT.parent / ".github", REPO_ROOT.parent / "PaeoniaOS" / ".github"])
-
-    for base in candidates:
-        script = base / "scripts" / "hygiene_gate.py"
-        if not os.path.lexists(script):
-            if gate_repo is not None and base == gate_repo:
-                return None
-            continue
-        if os.path.islink(script):
-            raise ValidationError(f"Symlink hygiene gate script rejected: {script}")
-        if script.is_file():
-            return script.resolve()
+        return _validate_gate_script_under(gate_repo)
+    if "PAEONIA_ORG_GITHUB_DIR" in os.environ:
+        env_dir = os.environ.get("PAEONIA_ORG_GITHUB_DIR", "").strip()
+        if not env_dir:
+            return None
+        return _validate_gate_script_under(Path(env_dir))
+    for base in (REPO_ROOT.parent / ".github", REPO_ROOT.parent / "PaeoniaOS" / ".github"):
+        resolved = _validate_gate_script_under(base)
+        if resolved is not None:
+            return resolved
     return None
 
 
@@ -274,7 +291,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hyg = sub.add_parser("hygiene", help="Delegate repository hygiene & DCO 1.1 check to PaeoniaOS/.github")
     p_hyg.add_argument("--target", default=".", help="Target repository directory to scan (default: .)")
-    p_hyg.add_argument("--profile", default="auto", help="Hygiene profile passed to hygiene_gate.py (default: auto)")
+    p_hyg.add_argument(
+        "--profile",
+        default="auto",
+        choices=VALID_HYGIENE_PROFILES,
+        help="Hygiene profile passed to hygiene_gate.py (default: auto)",
+    )
     p_hyg.add_argument("--gate-repo", default=None, help="Explicit path to local PaeoniaOS/.github checkout")
     p_hyg.add_argument("--no-dco", action="store_true", help="Skip Git DCO 1.1 commit sign-off check")
     p_hyg.add_argument("--all-commits", action="store_true", help="Check DCO 1.1 across full Git history")
