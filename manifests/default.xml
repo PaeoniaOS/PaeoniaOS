@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- PaeoniaOS Public Workspace Manifest (Google git-repo compatible) -->
+<!-- Auto-generated from PaeoniaOS/devices/catalog/devices.json + manifests/components.toml -->
 <manifest>
   <remote name="paeoniaos" fetch="https://github.com/PaeoniaOS/" />
   <remote name="paeoniaos-devices" fetch="https://github.com/PaeoniaOS-Devices/" />
